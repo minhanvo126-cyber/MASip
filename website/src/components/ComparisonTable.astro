@@ -1,14 +1,14 @@
 ---
 const rows = [
-  { key: 'compare.rowPrice', label: 'License & Cost', masip: 'Free (GPLv3)', zoiper: '$49.95 Pro upgrade', telephone: 'Free ($0)', linphone: 'Free (GPLv3)' },
-  { key: 'compare.rowUniversal', label: 'Apple Silicon + Intel Universal', masip: 'Native M1–M4 + Intel', zoiper: 'Yes', telephone: 'Yes', linphone: 'Yes (heavy Qt)' },
-  { key: 'compare.rowTransfer', label: 'Blind Transfer + Quick Queues', masip: 'Included + Queue Presets', zoiper: 'Paid Pro only', telephone: 'Basic REFER only', linphone: 'Included' },
-  { key: 'compare.rowRec', label: 'Two-way Call Recording (.m4a)', masip: 'Included (.m4a AAC)', zoiper: 'Paid Pro only', telephone: 'Not built-in', linphone: 'WAV/MKV' },
-  { key: 'compare.rowCodecs', label: 'G.729 & Opus Built-In', masip: 'Included (G.729 + Opus)', zoiper: 'G.729 Paid add-on', telephone: 'No G.729', linphone: 'External plugin' },
-  { key: 'compare.rowAutoAnswer', label: 'Auto-Answer (Header & Delay) + DND', masip: 'Included (Call-Info)', zoiper: 'Paid Pro only', telephone: 'No', linphone: 'Partial' },
-  { key: 'compare.rowMultiline', label: 'Multi-line & 3-Way Conference', masip: '8 lines + 3-Way', zoiper: 'Limited in Free', telephone: '1 line focused', linphone: 'Multi-call' },
-  { key: 'compare.rowAudio', label: 'Separate Mic / Speaker / Ring Devices', masip: 'Yes (3 CoreAudio)', zoiper: 'Yes', telephone: 'Basic', linphone: 'Yes' },
-  { key: 'compare.rowOpenSource', label: 'Auditable Open-Source Code', masip: 'Full GitHub Source', zoiper: 'Closed binary', telephone: 'MIT (older Obj-C)', linphone: 'Open Source' },
+  { key: 'compare.rowPrice', label: 'License & Cost', mk: 'compare.r1m', mv: 'Free (GPLv3)', zk: 'compare.r1z', zv: '$49.95 Pro upgrade', tk: 'compare.r1t', tv: 'Free ($0)', lk: 'compare.r1l', lv: 'Free (GPLv3)' },
+  { key: 'compare.rowUniversal', label: 'Apple Silicon + Intel Universal', mk: 'compare.r2m', mv: 'Native M1–M4 + Intel', zk: 'compare.r2z', zv: 'Yes', tk: 'compare.r2t', tv: 'Yes', lk: 'compare.r2l', lv: 'Yes (Qt framework)' },
+  { key: 'compare.rowTransfer', label: 'Blind Transfer + Quick Queues', mk: 'compare.r3m', mv: 'Included + Queue Presets', zk: 'compare.r3z', zv: 'Paid Pro only', tk: 'compare.r3t', tv: 'Basic REFER only', lk: 'compare.r3l', lv: 'Included' },
+  { key: 'compare.rowRec', label: 'Two-way Call Recording (.m4a)', mk: 'compare.r4m', mv: 'Included (.m4a AAC)', zk: 'compare.r4z', zv: 'Paid Pro only', tk: 'compare.r4t', tv: 'Not built-in', lk: 'compare.r4l', lv: 'WAV / MKV' },
+  { key: 'compare.rowCodecs', label: 'G.729 & Opus Built-In', mk: 'compare.r5m', mv: 'Included (G.729 + Opus)', zk: 'compare.r5z', zv: 'G.729 Paid add-on', tk: 'compare.r5t', tv: 'No G.729', lk: 'compare.r5l', lv: 'External plugin' },
+  { key: 'compare.rowAutoAnswer', label: 'Auto-Answer (Header & Delay) + DND', mk: 'compare.r6m', mv: 'Included (Call-Info)', zk: 'compare.r6z', zv: 'Paid Pro only', tk: 'compare.r6t', tv: 'No', lk: 'compare.r6l', lv: 'Partial' },
+  { key: 'compare.rowMultiline', label: 'Multi-line & 3-Way Conference', mk: 'compare.r7m', mv: '8 lines + 3-Way', zk: 'compare.r7z', zv: 'Limited in Free', tk: 'compare.r7t', tv: '1 line focused', lk: 'compare.r7l', lv: 'Multi-call' },
+  { key: 'compare.rowAudio', label: 'Separate Mic / Speaker / Ring Devices', mk: 'compare.r8m', mv: 'Yes (3 CoreAudio)', zk: 'compare.r8z', zv: 'Yes', tk: 'compare.r8t', tv: 'Basic', lk: 'compare.r8l', lv: 'Yes' },
+  { key: 'compare.rowOpenSource', label: 'Auditable Open-Source Code', mk: 'compare.r9m', mv: 'Full GitHub Source', zk: 'compare.r9z', zv: 'Closed binary', tk: 'compare.r9t', tv: 'MIT (Objective-C)', lk: 'compare.r9l', lv: 'Open Source' },
 ];
 ---
 
@@ -19,7 +19,7 @@ const rows = [
         Honest comparison with macOS alternatives
       </h2>
       <p data-i18n="compare.sub" class="mt-2.5 text-base text-[var(--muted)]">
-        Why MASip exists when Zoiper locks basic call-center tools behind paid upgrades.
+        Why MASip exists when commercial softphones lock basic call-center tools behind paid upgrades.
       </p>
     </div>
 
@@ -29,19 +29,19 @@ const rows = [
           <tr class="border-b border-[var(--border)] bg-[var(--canvas)] text-xs font-bold tracking-wide text-[var(--muted)]">
             <th class="px-5 py-3.5" data-i18n="compare.colFeature">Capability</th>
             <th class="bg-blue-50/70 px-5 py-3.5 text-blue-700">MASip</th>
-            <th class="px-5 py-3.5">Zoiper Free</th>
-            <th class="px-5 py-3.5">Telephone</th>
-            <th class="px-5 py-3.5">Linphone</th>
+            <th class="px-5 py-3.5" data-i18n="compare.colZoiper">Zoiper Free</th>
+            <th class="px-5 py-3.5" data-i18n="compare.colTelephone">Telephone</th>
+            <th class="px-5 py-3.5" data-i18n="compare.colLinphone">Linphone</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-[var(--border)]">
           {rows.map((r) => (
             <tr class="transition-colors hover:bg-slate-50/70">
               <td class="px-5 py-3.5 font-medium text-[var(--ink)]" data-i18n={r.key}>{r.label}</td>
-              <td class="bg-blue-50/35 px-5 py-3.5 font-semibold text-emerald-700">{r.masip}</td>
-              <td class="px-5 py-3.5 text-[var(--muted)]">{r.zoiper}</td>
-              <td class="px-5 py-3.5 text-[var(--muted)]">{r.telephone}</td>
-              <td class="px-5 py-3.5 text-[var(--muted)]">{r.linphone}</td>
+              <td class="bg-blue-50/35 px-5 py-3.5 font-semibold text-emerald-700" data-i18n={r.mk}>{r.mv}</td>
+              <td class="px-5 py-3.5 text-[var(--muted)]" data-i18n={r.zk}>{r.zv}</td>
+              <td class="px-5 py-3.5 text-[var(--muted)]" data-i18n={r.tk}>{r.tv}</td>
+              <td class="px-5 py-3.5 text-[var(--muted)]" data-i18n={r.lk}>{r.lv}</td>
             </tr>
           ))}
         </tbody>

@@ -9,8 +9,8 @@ interface Props {
 }
 
 const {
-  title = `${siteConfig.appName} — ${siteConfig.tagline}`,
-  description = 'Native SwiftUI + static PJSIP 2.15.1 softphone for macOS (Apple Silicon & Intel). Free GPLv3 open source with blind transfer queues, local .m4a recording, G.729, Opus, and Auto-Answer.',
+  title = translations.en['meta.title'],
+  description = translations.en['meta.description'],
 } = Astro.props;
 ---
 
@@ -24,6 +24,7 @@ const {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={siteConfig.siteUrl} />
     <meta property="og:image" content="./og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -43,41 +44,69 @@ const {
     <script is:inline define:vars={{ translations }}>
       (() => {
         const STORAGE_KEY = 'masip_site_lang';
-        const saved = localStorage.getItem(STORAGE_KEY);
-        const browserLang = (navigator.language || 'en').toLowerCase().startsWith('vi') ? 'vi' : 'en';
-        let currentLang = saved === 'vi' || saved === 'en' ? saved : 'en';
+        const SUPPORTED = ['en', 'vi', 'zh', 'ko'];
+
+        function normalizeLang(raw) {
+          if (!raw) return 'en';
+          const short = String(raw).toLowerCase().slice(0, 2);
+          return SUPPORTED.includes(short) ? short : 'en';
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const queryLang = params.get('lang');
+        const savedLang = localStorage.getItem(STORAGE_KEY);
+        let currentLang = queryLang
+          ? normalizeLang(queryLang)
+          : savedLang && SUPPORTED.includes(savedLang)
+            ? savedLang
+            : 'en';
+
+        function t(key) {
+          const dict = translations[currentLang] || translations.en;
+          return dict[key] || translations.en[key] || key;
+        }
 
         function applyLanguage(lang) {
-          currentLang = lang === 'vi' ? 'vi' : 'en';
+          currentLang = normalizeLang(lang);
           localStorage.setItem(STORAGE_KEY, currentLang);
           document.documentElement.lang = currentLang;
+
           const dict = translations[currentLang] || translations.en;
+          if (dict['meta.title']) document.title = dict['meta.title'];
+          const metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc && dict['meta.description']) {
+            metaDesc.setAttribute('content', dict['meta.description']);
+          }
+
           document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
             if (key && dict[key]) {
               el.textContent = dict[key];
             }
           });
-          document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
-            btn.textContent = currentLang === 'en' ? 'VI' : 'EN';
-            btn.setAttribute('aria-label', currentLang === 'en' ? 'Switch to Vietnamese' : 'Switch to English');
+
+          document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+            const btnLang = btn.getAttribute('data-lang-btn');
+            const active = btnLang === currentLang;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            btn.className = active
+              ? 'cursor-pointer rounded-md bg-slate-900 px-2 py-1 text-[11px] font-bold text-white transition-colors'
+              : 'cursor-pointer rounded-md px-2 py-1 text-[11px] font-semibold text-[var(--muted)] transition-colors hover:bg-slate-100 hover:text-[var(--ink)]';
           });
+
+          window.__masipI18n = { lang: currentLang, t };
           window.dispatchEvent(new CustomEvent('masip:langchange', { detail: { lang: currentLang } }));
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-          // Respect saved preference; default to English for global SEO unless previously toggled
-          if (saved === 'vi' || saved === 'en') {
-            applyLanguage(saved);
-          } else if (browserLang === 'vi' && window.location.search.includes('lang=vi')) {
-            applyLanguage('vi');
-          } else {
-            applyLanguage('en');
-          }
+        window.__masipI18n = { lang: currentLang, t };
+        window.__masipSetLang = applyLanguage;
 
-          document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+        document.addEventListener('DOMContentLoaded', () => {
+          applyLanguage(currentLang);
+          document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
             btn.addEventListener('click', () => {
-              applyLanguage(currentLang === 'en' ? 'vi' : 'en');
+              const chosen = btn.getAttribute('data-lang-btn');
+              if (chosen) applyLanguage(chosen);
             });
           });
         });

@@ -1,89 +1,168 @@
 ---
 import { siteConfig } from '../config/site';
+const { donation } = siteConfig;
 ---
 
 <section id="support" class="border-t border-[var(--border)] bg-[var(--canvas)] py-16 sm:py-20">
   <div class="mx-auto max-w-6xl px-4 sm:px-6">
     <div class="max-w-2xl">
       <h2 data-i18n="support.heading" class="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-        Keep MASip free and fund Apple Notarization
+        Support MASip &amp; fund Apple Notarization
       </h2>
       <p data-i18n="support.sub" class="mt-2.5 text-base text-[var(--muted)]">
-        Every cup of coffee helps pay the $99/year Apple Developer ID certificate so new Mac users never see a Gatekeeper prompt again.
+        Direct donations via Techcombank VietQR or BEP20 Crypto pay for the $99/year Apple Developer ID so Mac users can install MASip without Gatekeeper warnings.
       </p>
     </div>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-12">
-      <!-- Buy Me a Coffee Card -->
-      <div class="flex flex-col justify-between rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-6 sm:p-8 lg:col-span-7">
-        <div>
-          <div class="inline-flex items-center gap-2 rounded-full bg-[var(--coffee)] px-3 py-1 text-xs font-bold text-slate-950">
-            <span aria-hidden="true">☕</span>
-            <span>Buy Me a Coffee</span>
+    <!-- Two Donation QR Cards -->
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+      <!-- Techcombank VietQR Card -->
+      <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-white p-6 shadow-xs sm:p-7">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div class="mx-auto shrink-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:mx-0">
+            <img
+              src={donation.bankQrImage}
+              alt="Techcombank VietQR 3939392279 VO MINH AN"
+              width="176"
+              height="176"
+              class="h-44 w-44 object-contain"
+            />
           </div>
-          <h3 data-i18n="support.coffeeTitle" class="mt-4 text-xl font-extrabold text-[var(--ink)]">
-            Support indie macOS development
-          </h3>
-          <p data-i18n="support.coffeeBody" class="mt-2.5 text-sm leading-relaxed text-slate-700">
-            MASip costs $0 for personal and company agents, has zero ads inside the app, and is licensed under GPLv3. If it saves your team from buying $50 softphone licenses, buy the maintainer a coffee.
-          </p>
 
-          <!-- Transparent Funding Milestone -->
-          <div class="mt-5 rounded-xl border border-amber-200 bg-white p-4">
-            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
-              <span data-i18n="support.goalLabel">Annual Apple Developer Notarization + Domain Goal</span>
-              <span class="font-mono text-slate-900">$115 / year</span>
+          <div class="min-w-0 flex-1 space-y-3">
+            <div>
+              <span class="inline-flex rounded-md bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-700">VietQR</span>
+              <h3 data-i18n="support.bankTitle" class="mt-2 text-lg font-extrabold text-[var(--ink)]">
+                Bank Transfer (VietQR — Vietnam)
+              </h3>
+              <p data-i18n="support.bankSub" class="mt-0.5 text-xs text-[var(--muted)]">
+                Scan with any Vietnamese banking app (24/7 Napas)
+              </p>
             </div>
-            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-              <div class="h-full w-1/6 rounded-full bg-amber-400"></div>
-            </div>
-            <div class="mt-2 flex flex-wrap gap-2 text-[11px] font-medium text-slate-600">
-              <span class="rounded-md bg-slate-100 px-2 py-0.5">$5 — One Coffee</span>
-              <span class="rounded-md bg-slate-100 px-2 py-0.5">$15 — Three Coffees</span>
-              <span class="rounded-md bg-slate-100 px-2 py-0.5">$50 — Team Sponsor</span>
+
+            <div class="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[var(--muted)]" data-i18n="support.bankNameLabel">Bank</span>
+                <span class="font-bold text-[var(--ink)]">{donation.bankName}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[var(--muted)]" data-i18n="support.bankAccLabel">Account Number</span>
+                <div class="flex items-center gap-1.5">
+                  <code class="font-mono text-sm font-bold text-blue-700">{donation.accountNumber}</code>
+                  <button
+                    type="button"
+                    data-copy-text={donation.accountNumber}
+                    data-i18n="install.copy"
+                    class="cursor-pointer rounded border border-[var(--border)] bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ink)] hover:bg-slate-100"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[var(--muted)]" data-i18n="support.bankHolderLabel">Account Holder</span>
+                <span class="font-mono font-bold text-[var(--ink)]">{donation.accountHolder}</span>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <div class="mt-6 flex flex-wrap items-center gap-3">
-          <a
-            href={siteConfig.buyMeACoffeeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 rounded-xl bg-[var(--coffee)] px-5 py-3 text-sm font-extrabold text-slate-950 shadow-xs transition-transform hover:-translate-y-0.5"
-          >
-            <span aria-hidden="true">☕</span>
-            <span data-i18n="support.coffeeBtn">Buy Me a Coffee</span>
-          </a>
+      <!-- BEP20 Crypto QR Card -->
+      <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-white p-6 shadow-xs sm:p-7">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div class="mx-auto shrink-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:mx-0">
+            <img
+              src={donation.cryptoQrImage}
+              alt="BEP20 Wallet QR 0xED3bAfbfc73dfbbC5b7D0a3905d07e0f5769e646"
+              width="176"
+              height="176"
+              class="h-44 w-44 object-contain"
+            />
+          </div>
+
+          <div class="min-w-0 flex-1 space-y-3">
+            <div>
+              <span class="inline-flex rounded-md bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-amber-800">BEP20</span>
+              <h3 data-i18n="support.cryptoTitle" class="mt-2 text-lg font-extrabold text-[var(--ink)]">
+                Crypto Donation (BEP20)
+              </h3>
+              <p data-i18n="support.cryptoSub" class="mt-0.5 text-xs text-[var(--muted)]">
+                BNB Smart Chain — Zero intermediary fees worldwide
+              </p>
+            </div>
+
+            <div class="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[var(--muted)]" data-i18n="support.cryptoNetLabel">Network</span>
+                <span class="font-bold text-[var(--ink)]">{donation.cryptoNetwork}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[var(--muted)]" data-i18n="support.cryptoTokensLabel">Accepted Tokens</span>
+                <span class="font-semibold text-[var(--ink)]">{donation.cryptoTokens}</span>
+              </div>
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[var(--muted)]" data-i18n="support.cryptoAddrLabel">Wallet Address (BEP20)</span>
+                  <button
+                    type="button"
+                    data-copy-text={donation.cryptoAddress}
+                    data-i18n="install.copy"
+                    class="cursor-pointer rounded border border-[var(--border)] bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ink)] hover:bg-slate-100"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <code class="mt-1 block break-all rounded bg-white px-2 py-1.5 font-mono text-[11px] font-semibold text-slate-900">
+                  {donation.cryptoAddress}
+                </code>
+              </div>
+            </div>
+
+            <p data-i18n="support.cryptoWarn" class="text-[11px] font-medium text-amber-700">
+              Please send via BNB Smart Chain (BEP20) only.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transparent Milestone + Custom Branded Build Bar -->
+    <div class="mt-6 grid gap-6 rounded-2xl border border-[var(--border)] bg-white p-6 sm:p-7 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-6">
+        <div class="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
+          <span data-i18n="support.goalLabel">Annual Apple Developer Notarization + Domain Goal ($115 / year)</span>
+        </div>
+        <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div class="h-full w-1/6 rounded-full bg-emerald-500"></div>
+        </div>
+        <div class="mt-3">
           <a
             href={siteConfig.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 hover:bg-amber-50"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--canvas)] px-3 py-1.5 text-xs font-bold text-[var(--ink)] hover:bg-slate-100"
+            data-i18n="support.starBtn"
           >
             Star on GitHub
           </a>
         </div>
       </div>
 
-      <!-- Custom Branded Build Card -->
-      <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-white p-6 sm:p-8 lg:col-span-5">
-        <div>
-          <span class="inline-flex rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--muted)]">
-            For Businesses &amp; Cloud PBX Providers
-          </span>
-          <h3 data-i18n="support.bizTitle" class="mt-4 text-xl font-bold text-[var(--ink)]">
-            Custom Branded Build for Teams &amp; Cloud PBXs
-          </h3>
-          <p data-i18n="support.bizBody" class="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
-            Like MicroSIP Custom Builds, we can package MASip with your company logo, pre-configured SIP server &amp; outbound proxy defaults, custom queue shortcuts, and signed .dmg distribution for fast agent onboarding.
-          </p>
-        </div>
-
-        <div class="mt-6">
+      <div class="border-t border-[var(--border)] pt-5 lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7">
+        <span class="inline-flex rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--muted)]" data-i18n="support.bizBadge">
+          For Teams &amp; Cloud PBXs
+        </span>
+        <h3 data-i18n="support.bizTitle" class="mt-2 text-base font-bold text-[var(--ink)]">
+          Need a Custom Branded Build?
+        </h3>
+        <p data-i18n="support.bizBody" class="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+          We can package MASip with your company icon, pre-configured SIP server, outbound proxy defaults, and custom quick transfer queues for agent rollout.
+        </p>
+        <div class="mt-3">
           <a
             href={`mailto:${siteConfig.contactEmail}?subject=MASip%20Custom%20Branded%20Build%20Inquiry`}
-            class="inline-flex w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--ink)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            class="inline-flex items-center justify-center rounded-lg bg-[var(--ink)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-slate-800"
             data-i18n="support.bizBtn"
           >
             Request Custom Build
@@ -99,3 +178,23 @@ import { siteConfig } from '../config/site';
     )}
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const t = (key) => (window.__masipI18n ? window.__masipI18n.t(key) : key);
+    document.querySelectorAll('[data-copy-text]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy-text') || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = t('install.copied');
+          setTimeout(() => {
+            btn.textContent = t('install.copy');
+          }, 1500);
+        } catch {
+          btn.textContent = t('install.copy');
+        }
+      });
+    });
+  })();
+</script>

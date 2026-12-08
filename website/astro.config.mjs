@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://minhanvo126-cyber.github.io',
+  site: 'https://ma-sip.vercel.app',
   output: 'static',
   build: {
     format: 'file'

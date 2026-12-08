@@ -6,46 +6,50 @@
 
 <p align="center">
   Native SwiftUI + AppKit SIP softphone powered by static C <strong>PJSIP 2.15.1</strong> (OpenSSL 3, Opus, G.729).<br/>
-  Built as a free, fast, privacy-first alternative to Zoiper for Apple Silicon &amp; Intel Macs.
+  A fast, zero-dependency, privacy-first alternative to Zoiper for Apple Silicon &amp; Intel Macs.
 </p>
 
 <p align="center">
+  <a href="https://ma-sip.vercel.app"><img src="https://img.shields.io/badge/Website-ma--sip.vercel.app-0A66FF?style=flat" alt="Website" /></a>
+  <a href="https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Download-v1.0.0%20Universal%20DMG-059669?style=flat" alt="Download v1.0.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPLv3" /></a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Universal%20(arm64%20%2B%20x86__64)-black.svg" alt="macOS 13+ Universal" />
-  <a href="https://buymeacoffee.com/masip"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20Apple%20Signing-FFDD00?logo=buymeacoffee&logoColor=000000" alt="Buy Me a Coffee" /></a>
 </p>
 
 ---
 
 ## Why MASip?
 
-Windows users have **MicroSIP** — lightweight, free, and reliable. macOS users mostly face paid upgrades (`Zoiper`, `Bria`) just for blind transfer, call recording, or G.729.
+Windows users have **MicroSIP** — lightweight, free, and reliable. On macOS, most VoIP softphones lock basic call-center capabilities like blind transfer, call recording, or G.729 behind expensive paid upgrades.
 
-**MASip** brings a native, zero-dependency SIP softphone to macOS under **GNU GPLv3**:
+**MASip** brings a native, self-contained SIP softphone to macOS under **GNU GPLv3**:
 
-- **Zero dependencies Universal `.dmg`:** Statically links `pjproject 2.15.1`, `OpenSSL 3` (TLS/SRTP), `Opus`, and `libbcg729` (G.729) for both Apple Silicon (`M1/M2/M3/M4`) and Intel Macs.
-- **Call-center ready:** Up to 8 concurrent lines, Blind Transfer + configurable Quick Transfer Queues + DTMF transfer fallback (`*2` / `##`), Attended Transfer, Conference merge, Auto-Answer (supports `Call-Info` / `Alert-Info`), DND (`486 Busy`), and **Proactive Mic Mute** (`Cmd+M`).
-- **macOS Audio discipline:** Independent `Microphone`, `Speaker`, and `Ring Device` routing, CoreAudio hot-plug recovery, perceptual logarithmic Mic/Speaker gain sliders, software AEC without system audio ducking, and optional local `.m4a` AAC call recording (`Cmd+Shift+R`, OFF by default).
-- **Privacy & native UX:** `330 x 540 pt` main window with Always-on-Top, menu bar status dot & missed badge, non-stealing `NSPanel` incoming call alert, `tel:` / `sip:` URL handling, Keychain password storage, and local SQLite logs. Bilingual **English + Vietnamese** UI.
+- **Zero dependencies Universal `.dmg`:** Statically links `pjproject 2.15.1`, `OpenSSL 3` (TLS/SRTP), `Opus`, and `libbcg729` (G.729) inside a single bundle for both Apple Silicon (`M1/M2/M3/M4`) and Intel Macs.
+- **Call-center ready:** Up to 8 concurrent lines, Blind Transfer + configurable Quick Transfer Queues, DTMF transfer fallback (`*2` / `##`), Attended Transfer, 3-Way Conference, Auto-Answer (with `Call-Info` / `Alert-Info`), DND (`486 Busy`), and **Proactive Mic Mute** (`Cmd+M`).
+- **macOS Audio discipline:** Independent `Microphone`, `Speaker`, and `Ring Device` routing, CoreAudio hot-plug recovery, perceptual logarithmic Mic/Speaker gain sliders, software AEC (`PJMEDIA_ECHO_SPEEX`) that prevents macOS audio ducking, and optional local `.m4a` AAC recording (`Cmd+Shift+R`, OFF by default).
+- **Privacy & native UX:** Compact `330 x 540 pt` window with Always-on-Top, menu bar status dot & missed call badge, non-stealing `NSPanel` incoming call alert, `tel:` / `sip:` URL handling, Keychain password storage, local SQLite logs, and bilingual **English + Vietnamese** UI.
 
 ---
 
 ## Download & First-Launch Setup
 
-1. Download **`MASip-Universal.dmg`** from [GitHub Releases](../../releases).
-2. Drag `MASip.app` to `Applications`.
-3. On macOS Sequoia (15+), if Gatekeeper shows *"MASip Not Opened"* (before an Apple Developer Notarization ID is funded):
+👉 **[Download MASip v1.0.0 (Universal DMG)](https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0)**  
+🌐 **Project Website:** [https://ma-sip.vercel.app](https://ma-sip.vercel.app)
+
+1. Open `MASip-Universal.dmg` and drag `MASip.app` to `Applications`.
+2. On macOS Sequoia (15+), if Gatekeeper shows *"MASip Not Opened"* (before an Apple Developer Notarization ID is funded):
    - Click **Done** → open **System Settings → Privacy & Security** → click **Open Anyway**, **or**
    - Run once in Terminal: `xattr -cr /Applications/MASip.app`
 
 ---
 
-## Support the Project (Buy Me a Coffee) & Custom Business Builds
+## Support the Project & Custom Business Builds
 
-MASip is 100% free under GPLv3 — no ads inside the app and no locked basic features.
+MASip is 100% free under GPLv3 with zero ads inside the app. Community donations go directly toward maintaining the **$99/year Apple Developer ID** so MASip can be notarized by Apple and install cleanly without Gatekeeper warnings:
 
-- ☕ **Buy Me a Coffee:** Donations directly fund the **$99/year Apple Developer ID** so MASip can be notarized by Apple and install without Gatekeeper warnings: [buymeacoffee.com/masip](https://buymeacoffee.com/masip) *(update with your Buy Me a Coffee URL before launch)*.
-- 🏢 **Custom Branded Builds:** Need MASip pre-configured with your company icon, default Cloud PBX preset, and team transfer queues? Open an issue or reach out via the website in [`website/`](website/).
+- **Bank Transfer (VietQR — Vietnam):** Techcombank — Account `3939392279` (`VO MINH AN`) — QR available on [ma-sip.vercel.app/#support](https://ma-sip.vercel.app/#support)
+- **Crypto (BEP20 / BNB Smart Chain — Global):** `0xED3bAfbfc73dfbbC5b7D0a3905d07e0f5769e646` (USDT / USDC / BNB)
+- **Custom Branded Builds:** Need MASip packaged with your company logo, pre-configured Cloud PBX defaults, and team transfer queues? Reach out via [ma-sip.vercel.app/#support](https://ma-sip.vercel.app/#support) or open an issue.
 
 ---
 
@@ -60,7 +64,7 @@ chmod +x scripts/build_pjsip.sh scripts/build_macos.sh scripts/generate_icns.sh
 
 # 3. Compile static PJSIP + Release MASip.app + Universal or native .dmg
 ./scripts/build_macos.sh --arch arm64
-# Optional subsequent fast rebuilds:
+# Optional fast subsequent rebuilds:
 ./scripts/build_macos.sh --arch arm64 --skip-pjsip
 ```
 
@@ -83,9 +87,10 @@ python3 scripts/mock_sip_server.py --host 127.0.0.1 --port 5060
 
 **MASip** là phần mềm gọi điện SIP mã nguồn mở miễn phí (giấy phép **GPLv3**) viết native cho macOS (hỗ trợ cả chip M1–M4 và Intel):
 
-- **Nhẹ & Độc lập:** Đóng gói sẵn PJSIP 2.15.1, OpenSSL 3, Opus, G.729 — người dùng cuối chỉ cần tải `MASip-Universal.dmg` về dùng, không cần cài Homebrew.
-- **Đủ tính năng CSKH:** Tối đa 8 line, Blind Transfer + Queue chuyển nhanh, DTMF fallback (`*2`/`##`), Auto-Answer, DND, Tắt Mic chủ động (`Cmd+M`), tách riêng Mic / Loa thoại / Loa chuông, ghi âm `.m4a` (`Cmd+Shift+R`), song ngữ **Anh – Việt** trong **Cài đặt → Hệ thống**.
-- **Ủng hộ dự án:** Mọi đóng góp qua **Buy Me a Coffee** dùng để duy trì chứng chỉ Apple Developer Notarization ($99/năm) giúp cài app không còn cảnh báo Gatekeeper.
+- **Tải bản mới nhất (`v1.0.0`):** [GitHub Releases v1.0.0](https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0) | Website: [ma-sip.vercel.app](https://ma-sip.vercel.app)
+- **Nhẹ & Độc lập:** Đóng gói tĩnh `PJSIP 2.15.1`, `OpenSSL 3`, `Opus`, `G.729` — người dùng cuối chỉ cần tải `MASip-Universal.dmg` về dùng, không cần cài Homebrew.
+- **Đầy đủ tính năng CSKH:** Tối đa 8 line, Blind Transfer + Queue chuyển nhanh, DTMF fallback (`*2`/`##`), Auto-Answer, DND, Tắt Mic chủ động (`Cmd+M`), tách riêng Mic / Loa thoại / Loa chuông, ghi âm `.m4a` (`Cmd+Shift+R`), song ngữ **Anh – Việt** trong **Cài đặt → Hệ thống**.
+- **Ủng hộ dự án (quỹ chứng chỉ Apple Developer $99/năm):** Techcombank `3939392279` (`VO MINH AN`) hoặc ví Crypto BEP20 `0xED3bAfbfc73dfbbC5b7D0a3905d07e0f5769e646`.
 
 ---
 

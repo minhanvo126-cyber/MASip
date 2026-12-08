@@ -13,15 +13,14 @@ import { siteConfig } from '../config/site';
 
     <div class="flex flex-wrap items-center gap-4 font-semibold">
       <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">GitHub</a>
-      <a href={siteConfig.releasesUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">Releases</a>
-      <a href={`${siteConfig.githubUrl}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">GPLv3 License</a>
+      <a href={siteConfig.releasesUrl} target="_blank" rel="noopener noreferrer" data-i18n="footer.releases" class="hover:text-[var(--ink)]">Releases v1.0.0</a>
+      <a href={`${siteConfig.githubUrl}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" data-i18n="footer.license" class="hover:text-[var(--ink)]">GPLv3 License</a>
       <a
-        href={siteConfig.buyMeACoffeeUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="rounded-md bg-[var(--coffee)] px-2.5 py-1 text-slate-950"
+        href="#support"
+        data-i18n="footer.donate"
+        class="rounded-md bg-[var(--ink)] px-2.5 py-1 text-white hover:bg-slate-800"
       >
-        ☕ Buy Me a Coffee
+        Support / Donate
       </a>
     </div>
   </div>

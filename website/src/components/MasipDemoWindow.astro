@@ -1,5 +1,5 @@
 ---
-// Authentic 330px-proportioned macOS MASip interactive simulator
+// Authentic 330px-proportioned macOS MASip interactive simulator (fully localized)
 ---
 
 <div class="relative mx-auto w-full max-w-[356px]" id="masip-demo-root">
@@ -12,16 +12,17 @@
     <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
       <span class="flex items-center gap-1.5">
         <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
-        Incoming Call • Ext 101
+        <span data-i18n="demo.incomingLabel">Incoming Call • Ext 101</span>
       </span>
       <span class="font-mono text-[10px]">SIP UDP</span>
     </div>
-    <div class="mt-1.5 text-sm font-bold text-slate-900">Sarah Nguyen</div>
+    <div class="mt-1.5 text-sm font-bold text-slate-900" data-i18n="demo.callerName">Sarah Nguyen</div>
     <div class="font-mono text-xs text-slate-500">+1 (415) 890-4210</div>
     <div class="mt-3 grid grid-cols-2 gap-2">
       <button
         type="button"
         id="demo-answer-incoming"
+        data-i18n="demo.answer"
         class="cursor-pointer rounded-lg bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
       >
         Answer
@@ -29,6 +30,7 @@
       <button
         type="button"
         id="demo-decline-incoming"
+        data-i18n="demo.decline"
         class="cursor-pointer rounded-lg bg-red-600 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
       >
         Decline
@@ -54,8 +56,8 @@
       <div class="flex items-center gap-2 rounded-lg bg-slate-900/5 px-2.5 py-1">
         <span id="demo-status-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
         <div class="leading-tight">
-          <div class="text-[11px] font-semibold text-slate-900">Ext 101</div>
-          <div id="demo-status-label" class="text-[10px] text-slate-500">Online</div>
+          <div class="text-[11px] font-semibold text-slate-900" data-i18n="demo.extName">Ext 101</div>
+          <div id="demo-status-label" class="text-[10px] text-slate-500" data-i18n="demo.online">Online</div>
         </div>
       </div>
 
@@ -89,10 +91,10 @@
 
     <!-- Navigation Tabs -->
     <div class="grid grid-cols-4 gap-1 border-y border-slate-200/80 bg-slate-50/50 px-2 py-1.5 text-center text-[10.5px] font-semibold">
-      <button type="button" data-demo-tab="dialpad" class="cursor-pointer rounded-lg bg-blue-600/12 py-1 text-blue-600">Dialpad</button>
-      <button type="button" data-demo-tab="history" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">History</button>
-      <button type="button" data-demo-tab="contacts" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">Contacts</button>
-      <button type="button" data-demo-tab="settings" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">Settings</button>
+      <button type="button" data-demo-tab="dialpad" data-i18n="demo.tabDialpad" class="cursor-pointer rounded-lg bg-blue-600/12 py-1 text-blue-600">Dialpad</button>
+      <button type="button" data-demo-tab="history" data-i18n="demo.tabHistory" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">History</button>
+      <button type="button" data-demo-tab="contacts" data-i18n="demo.tabContacts" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">Contacts</button>
+      <button type="button" data-demo-tab="settings" data-i18n="demo.tabSettings" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">Settings</button>
     </div>
 
     <!-- Tab Body -->
@@ -111,7 +113,6 @@
             type="button"
             id="demo-backspace"
             class="ml-2 cursor-pointer rounded px-1.5 py-0.5 text-xs font-semibold text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-            title="Delete"
           >
             ⌫
           </button>
@@ -148,7 +149,7 @@
           id="demo-call-btn"
           class="mt-2.5 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-[0.99]"
         >
-          <span>Call</span>
+          <span data-i18n="demo.call">Call</span>
         </button>
       </div>
 
@@ -156,15 +157,15 @@
       <div id="demo-tab-history" class="hidden space-y-2 py-1 text-xs">
         <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
           <div>
-            <div class="font-semibold text-slate-900">Sarah Nguyen</div>
-            <div class="font-mono text-[10.5px] text-slate-500">Incoming • 03:42</div>
+            <div class="font-semibold text-slate-900" data-i18n="demo.callerName">Sarah Nguyen</div>
+            <div class="font-mono text-[10.5px] text-slate-500" data-i18n="demo.hist1Sub">Incoming • 03:42</div>
           </div>
-          <span class="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Answered</span>
+          <span class="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700" data-i18n="demo.hist1Badge">Answered</span>
         </div>
         <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
           <div>
-            <div class="font-semibold text-slate-900">Support Queue 200</div>
-            <div class="font-mono text-[10.5px] text-slate-500">Blind Transfer • 01:18</div>
+            <div class="font-semibold text-slate-900" data-i18n="demo.hist2Name">Support Queue 200</div>
+            <div class="font-mono text-[10.5px] text-slate-500" data-i18n="demo.hist2Sub">Blind Transfer • 01:18</div>
           </div>
           <span class="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">.m4a</span>
         </div>
@@ -173,7 +174,7 @@
             <div class="font-semibold text-slate-900">+1 (415) 890-4210</div>
             <div class="font-mono text-[10.5px] text-slate-500">14:15</div>
           </div>
-          <span class="rounded bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700">Missed</span>
+          <span class="rounded bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700" data-i18n="demo.hist3Badge">Missed</span>
         </div>
       </div>
 
@@ -181,30 +182,30 @@
       <div id="demo-tab-contacts" class="hidden space-y-2 py-1 text-xs">
         <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
           <div>
-            <div class="font-semibold text-slate-900">Tech Support Queue</div>
-            <div class="font-mono text-[10.5px] text-slate-500">Ext 201</div>
+            <div class="font-semibold text-slate-900" data-i18n="demo.contact1Name">Tech Support Queue</div>
+            <div class="font-mono text-[10.5px] text-slate-500" data-i18n="demo.contact1Ext">Ext 201</div>
           </div>
-          <button type="button" data-quick-dial="201" class="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-semibold text-white">Call</button>
+          <button type="button" data-quick-dial="201" data-i18n="demo.call" class="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-semibold text-white">Call</button>
         </div>
         <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
           <div>
-            <div class="font-semibold text-slate-900">Billing Desk</div>
-            <div class="font-mono text-[10.5px] text-slate-500">Ext 205</div>
+            <div class="font-semibold text-slate-900" data-i18n="demo.contact2Name">Billing Desk</div>
+            <div class="font-mono text-[10.5px] text-slate-500" data-i18n="demo.contact2Ext">Ext 205</div>
           </div>
-          <button type="button" data-quick-dial="205" class="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-semibold text-white">Call</button>
+          <button type="button" data-quick-dial="205" data-i18n="demo.call" class="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-semibold text-white">Call</button>
         </div>
       </div>
 
       <!-- Settings Tab -->
       <div id="demo-tab-settings" class="hidden space-y-2 py-1 text-[11px] text-slate-600">
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-          <div class="font-semibold text-slate-900">Audio Routing</div>
-          <div class="mt-1">Mic: MacBook Pro Microphone</div>
-          <div>Speaker: AirPods Pro (Voice)</div>
-          <div>Ring Device: MacBook Pro Speakers</div>
+          <div class="font-semibold text-slate-900" data-i18n="demo.audioTitle">Audio Routing</div>
+          <div class="mt-1" data-i18n="demo.audioMic">Mic: MacBook Pro Microphone</div>
+          <div data-i18n="demo.audioSpk">Speaker: AirPods Pro (Voice)</div>
+          <div data-i18n="demo.audioRing">Ring Device: MacBook Speakers</div>
         </div>
         <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
-          <div class="font-semibold text-slate-900">Codecs Enabled</div>
+          <div class="font-semibold text-slate-900" data-i18n="demo.codecsTitle">Codecs Enabled</div>
           <div class="mt-1 font-mono text-[10.5px]">PCMA • PCMU • Opus/48k • G.729</div>
         </div>
       </div>
@@ -216,17 +217,17 @@
         <div class="flex items-center justify-between text-[10.5px]">
           <span class="flex items-center gap-1.5 font-semibold text-emerald-600">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-            <span id="demo-call-state">Connected</span>
+            <span id="demo-call-state" data-i18n="demo.connected">Connected</span>
           </span>
           <span id="demo-call-timer" class="font-mono font-semibold text-slate-500">00:00</span>
         </div>
-        <div id="demo-call-target" class="mt-1 text-sm font-bold text-slate-900">Ext 102</div>
+        <div id="demo-call-target" class="mt-1 text-sm font-bold text-slate-900">102</div>
         <div class="mt-2 grid grid-cols-5 gap-1 text-[10px] font-semibold">
-          <button type="button" id="demo-call-hold" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Hold</button>
-          <button type="button" id="demo-call-mute" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Mute</button>
-          <button type="button" id="demo-call-rec" class="cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600">Rec</button>
-          <button type="button" id="demo-call-xfer" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Transfer</button>
-          <button type="button" id="demo-call-end" class="cursor-pointer rounded-md bg-red-600 py-1.5 text-white">End</button>
+          <button type="button" id="demo-call-hold" data-i18n="demo.hold" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Hold</button>
+          <button type="button" id="demo-call-mute" data-i18n="demo.mute" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Mute</button>
+          <button type="button" id="demo-call-rec" data-i18n="demo.rec" class="cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600">Rec</button>
+          <button type="button" id="demo-call-xfer" data-i18n="demo.transfer" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Transfer</button>
+          <button type="button" id="demo-call-end" data-i18n="demo.end" class="cursor-pointer rounded-md bg-red-600 py-1.5 text-white">End</button>
         </div>
       </div>
     </div>
@@ -277,6 +278,8 @@
 
 <script is:inline>
   (() => {
+    const t = (key) => (window.__masipI18n ? window.__masipI18n.t(key) : key);
+
     const input = document.getElementById('demo-number-input');
     const callBtn = document.getElementById('demo-call-btn');
     const activeCallBox = document.getElementById('demo-active-call');
@@ -310,20 +313,21 @@
     let isRecording = false;
     let isAA = false;
     let isDND = false;
+    let isTransferred = false;
 
     function renderMicUI() {
       const val = Number(micSlider.value);
       const effectiveMute = isGlobalMuted || isMuted || val === 0;
-      proactiveMicBtn.textContent = isGlobalMuted ? 'Off' : 'Mic';
+      proactiveMicBtn.textContent = isGlobalMuted ? t('demo.offLabel') : t('demo.micLabel');
       proactiveMicBtn.className = isGlobalMuted
         ? 'w-12 cursor-pointer rounded-md bg-red-600 py-1 text-[10.5px] font-semibold text-white transition-colors'
         : 'w-12 cursor-pointer rounded-md bg-slate-900/8 py-1 text-[10.5px] font-semibold text-slate-800 transition-colors';
-      micPct.textContent = isGlobalMuted ? 'MUTE' : `${val}%`;
+      micPct.textContent = isGlobalMuted ? t('demo.muteStatus') : `${val}%`;
       micPct.className = isGlobalMuted
         ? 'w-9 text-right font-mono text-[10.5px] font-bold text-red-600'
         : 'w-9 text-right font-mono text-[10.5px] font-semibold text-slate-500';
       if (muteBtn) {
-        muteBtn.textContent = effectiveMute ? 'Unmute' : 'Mute';
+        muteBtn.textContent = effectiveMute ? t('demo.unmute') : t('demo.mute');
         muteBtn.className = effectiveMute
           ? 'cursor-pointer rounded-md bg-red-600 py-1.5 text-white'
           : 'cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800';
@@ -332,14 +336,27 @@
 
     function renderSpkUI() {
       const val = Number(spkSlider.value);
-      spkMuteBtn.textContent = isSpkMuted ? 'Off' : 'Spk';
+      spkMuteBtn.textContent = isSpkMuted ? t('demo.offLabel') : t('demo.spkLabel');
       spkMuteBtn.className = isSpkMuted
         ? 'w-12 cursor-pointer rounded-md bg-orange-500 py-1 text-[10.5px] font-semibold text-white transition-colors'
         : 'w-12 cursor-pointer rounded-md bg-slate-900/8 py-1 text-[10.5px] font-semibold text-slate-800 transition-colors';
-      spkPct.textContent = isSpkMuted ? 'MUTE' : `${val}%`;
+      spkPct.textContent = isSpkMuted ? t('demo.muteStatus') : `${val}%`;
       spkPct.className = isSpkMuted
         ? 'w-9 text-right font-mono text-[10.5px] font-bold text-orange-600'
         : 'w-9 text-right font-mono text-[10.5px] font-semibold text-slate-500';
+    }
+
+    function renderDynamicState() {
+      statusLabel.textContent = isDND ? t('demo.dndStatus') : t('demo.online');
+      if (isTransferred) {
+        callStateEl.textContent = t('demo.transferred');
+      } else {
+        callStateEl.textContent = isHeld ? t('demo.onHold') : t('demo.connected');
+      }
+      holdBtn.textContent = isHeld ? t('demo.resume') : t('demo.hold');
+      recBtn.textContent = isRecording ? 'REC●' : t('demo.rec');
+      renderMicUI();
+      renderSpkUI();
     }
 
     function startCall(target) {
@@ -348,16 +365,14 @@
       clearInterval(timerHandle);
       seconds = 0;
       isHeld = false;
+      isTransferred = false;
       isMuted = isGlobalMuted;
       isRecording = false;
       callTargetEl.textContent = target;
-      callStateEl.textContent = 'Connected';
       callTimerEl.textContent = '00:00';
-      holdBtn.textContent = 'Hold';
-      recBtn.textContent = 'Rec';
       recBtn.className = 'cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600';
       activeCallBox.classList.remove('hidden');
-      renderMicUI();
+      renderDynamicState();
       timerHandle = setInterval(() => {
         seconds += 1;
         const m = String(Math.floor(seconds / 60)).padStart(2, '0');
@@ -370,7 +385,9 @@
       clearInterval(timerHandle);
       activeCallBox.classList.add('hidden');
       isMuted = false;
-      renderMicUI();
+      isHeld = false;
+      isTransferred = false;
+      renderDynamicState();
     }
 
     function showIncoming() {
@@ -398,8 +415,7 @@
 
     holdBtn?.addEventListener('click', () => {
       isHeld = !isHeld;
-      holdBtn.textContent = isHeld ? 'Resume' : 'Hold';
-      callStateEl.textContent = isHeld ? 'On Hold' : 'Connected';
+      renderDynamicState();
     });
 
     muteBtn?.addEventListener('click', () => {
@@ -414,14 +430,15 @@
 
     recBtn?.addEventListener('click', () => {
       isRecording = !isRecording;
-      recBtn.textContent = isRecording ? 'REC●' : 'Rec';
       recBtn.className = isRecording
         ? 'cursor-pointer rounded-md bg-red-600 py-1.5 text-white'
         : 'cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600';
+      renderDynamicState();
     });
 
     xferBtn?.addEventListener('click', () => {
-      callStateEl.textContent = 'Blind Transferred -> 200';
+      isTransferred = true;
+      renderDynamicState();
       setTimeout(endCall, 1200);
     });
 
@@ -451,11 +468,11 @@
         ? 'cursor-pointer rounded-md bg-purple-600 px-2 py-1 text-[10px] font-bold text-white transition-colors'
         : 'cursor-pointer rounded-md bg-slate-900/5 px-2 py-1 text-[10px] font-bold text-slate-600 transition-colors';
       dotEl.className = isDND ? 'h-2 w-2 rounded-full bg-purple-600' : 'h-2 w-2 rounded-full bg-emerald-500';
-      statusLabel.textContent = isDND ? 'DND (486)' : 'Online';
+      renderDynamicState();
     });
 
     triggerIncomingBtn?.addEventListener('click', showIncoming);
-    document.getElementById('demo-answer-incoming')?.addEventListener('click', () => startCall('Sarah Nguyen'));
+    document.getElementById('demo-answer-incoming')?.addEventListener('click', () => startCall(t('demo.callerName')));
     document.getElementById('demo-decline-incoming')?.addEventListener('click', hideIncoming);
 
     document.querySelectorAll('[data-demo-tab]').forEach((tabBtn) => {
@@ -474,7 +491,10 @@
     });
 
     document.querySelectorAll('[data-quick-dial]').forEach((btn) => {
-      btn.addEventListener('click', () => startCall(`Ext ${btn.getAttribute('data-quick-dial')}`));
+      btn.addEventListener('click', () => startCall(btn.getAttribute('data-quick-dial')));
     });
+
+    window.addEventListener('masip:langchange', renderDynamicState);
+    renderDynamicState();
   })();
 </script>
