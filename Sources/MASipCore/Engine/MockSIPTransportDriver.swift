@@ -21,6 +21,7 @@ public enum MockDriverCommand: Equatable, Sendable {
     case hangupCall(callId: Int32, statusCode: Int32)
     case setHold(callId: Int32, onHold: Bool)
     case setMute(callId: Int32, muted: Bool)
+    case setGlobalMicMuted(Bool)
     case sendDTMF(callId: Int32, digits: String, mode: DTMFMode)
     case blindTransfer(callId: Int32, targetURI: String)
     case transferWithReplaces(callId: Int32, replacementCallId: Int32)
@@ -164,6 +165,12 @@ public final class MockSIPTransportDriver: SIPTransportDriver, @unchecked Sendab
     public func setMute(callId: Int32, muted: Bool) async throws {
         withLock {
             _recordedCommands.append(.setMute(callId: callId, muted: muted))
+        }
+    }
+
+    public func setGlobalMicMuted(_ muted: Bool) async throws {
+        withLock {
+            _recordedCommands.append(.setGlobalMicMuted(muted))
         }
     }
 

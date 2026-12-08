@@ -65,7 +65,17 @@ final class MASipContainer: ObservableObject {
     @Published var dialInput: String = ""
     @Published var micLevel: Float = 1.0
     @Published var speakerLevel: Float = 1.0
+    @Published var isSpeakerMuted: Bool = false
     @Published var statusBannerMessage: String?
+
+    var isMicMutedUI: Bool {
+        if callManager.isGlobalMicMuted {
+            return true
+        }
+        let activeCall = callManager.activeCalls.first(where: { $0.state == .confirmed })
+            ?? callManager.activeCalls.first(where: { $0.state != .disconnected })
+        return activeCall?.isMuted ?? false
+    }
 
     let database: DatabaseService?
     let keychain: KeychainService
@@ -83,6 +93,9 @@ final class MASipContainer: ObservableObject {
     private var isBootstrapped = false
     private var isBootstrapping = false
     private var pendingIncomingURLs: [URL] = []
+    private var micGainSyncTask: Task<Void, Never>?
+    private var speakerGainSyncTask: Task<Void, Never>?
+    private var persistAudioLevelsTask: Task<Void, Never>?
 
     var activeAccount: SIPAccount? {
         if let activeId = callManager.activeAccountId,
@@ -145,6 +158,9 @@ final class MASipContainer: ObservableObject {
         callLogs = (try? database?.fetchCallLogs()) ?? []
         contacts = (try? database?.searchContacts(query: "")) ?? []
 
+        micLevel = max(0.0, min(2.0, settings.micLevel))
+        speakerLevel = max(0.0, min(2.0, settings.speakerLevel))
+
         onAlwaysOnTopChanged?(settings.alwaysOnTop)
 
         let stunServer = accounts.first {
@@ -153,6 +169,10 @@ final class MASipContainer: ObservableObject {
 
         do {
             try await driver.initialize(stunServer: stunServer, aecEnabled: settings.aecEnabled)
+            try? await driver.setMicGain(micLevel)
+            let effectiveSpeaker = isSpeakerMuted ? Float(0.0) : speakerLevel
+            try? await driver.setSpeakerGain(effectiveSpeaker)
+            audioDeviceManager.setOutputGain(effectiveSpeaker)
         } catch {
             statusBannerMessage = error.localizedDescription
         }
@@ -318,16 +338,47 @@ final class MASipContainer: ObservableObject {
     func applyMicGain(_ level: Float) {
         let clamped = max(0.0, min(2.0, level))
         micLevel = clamped
-        Task {
-            try? await driver.setMicGain(clamped)
-        }
+        scheduleMicGainSync()
+        schedulePersistAudioLevels()
     }
 
     func applySpeakerGain(_ level: Float) {
         let clamped = max(0.0, min(2.0, level))
         speakerLevel = clamped
-        Task {
-            try? await driver.setSpeakerGain(clamped)
+        if isSpeakerMuted && clamped > 0.005 {
+            isSpeakerMuted = false
+        }
+        let effective = isSpeakerMuted ? Float(0.0) : clamped
+        audioDeviceManager.setOutputGain(effective)
+        scheduleSpeakerGainSync()
+        schedulePersistAudioLevels()
+    }
+
+    func toggleSpeakerMute() {
+        isSpeakerMuted.toggle()
+        if !isSpeakerMuted && speakerLevel <= 0.005 {
+            speakerLevel = 1.0
+            schedulePersistAudioLevels()
+        }
+        let effective = isSpeakerMuted ? Float(0.0) : speakerLevel
+        audioDeviceManager.setOutputGain(effective)
+        scheduleSpeakerGainSync()
+    }
+
+    func toggleProactiveMicMute() {
+        let shouldMute = !isMicMutedUI
+        if !shouldMute && micLevel <= 0.005 {
+            micLevel = 1.0
+            scheduleMicGainSync()
+            schedulePersistAudioLevels()
+        }
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            do {
+                try await self.callManager.setGlobalMicMuted(shouldMute)
+            } catch {
+                self.statusBannerMessage = error.localizedDescription
+            }
         }
     }
 
@@ -345,15 +396,47 @@ final class MASipContainer: ObservableObject {
     }
 
     func toggleMuteForActiveCall() {
-        guard let target = callManager.activeCalls.first(where: { $0.state == .confirmed })
-            ?? callManager.activeCalls.first else {
-            return
+        toggleProactiveMicMute()
+    }
+
+    private func scheduleMicGainSync() {
+        micGainSyncTask?.cancel()
+        micGainSyncTask = Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled {
+                let target = self.micLevel
+                try? await self.driver.setMicGain(target)
+                if Task.isCancelled || abs(self.micLevel - target) < 0.0001 {
+                    break
+                }
+            }
         }
-        Task { @MainActor [weak self] in
-            do {
-                try await self?.callManager.toggleMute(callUUID: target.uuid)
-            } catch {
-                self?.statusBannerMessage = error.localizedDescription
+    }
+
+    private func scheduleSpeakerGainSync() {
+        speakerGainSyncTask?.cancel()
+        speakerGainSyncTask = Task { @MainActor [weak self] in
+            while let self, !Task.isCancelled {
+                let target = self.isSpeakerMuted ? Float(0.0) : self.speakerLevel
+                try? await self.driver.setSpeakerGain(target)
+                let latest = self.isSpeakerMuted ? Float(0.0) : self.speakerLevel
+                if Task.isCancelled || abs(latest - target) < 0.0001 {
+                    break
+                }
+            }
+        }
+    }
+
+    private func schedulePersistAudioLevels() {
+        persistAudioLevelsTask?.cancel()
+        persistAudioLevelsTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard let self, !Task.isCancelled else { return }
+            var updated = self.settings
+            updated.micLevel = self.micLevel
+            updated.speakerLevel = self.speakerLevel
+            if updated != self.settings {
+                self.settings = updated
+                try? self.database?.saveSettings(updated)
             }
         }
     }
@@ -561,6 +644,9 @@ final class MASipContainer: ObservableObject {
     }
 
     func shutdown() {
+        micGainSyncTask?.cancel()
+        speakerGainSyncTask?.cancel()
+        persistAudioLevelsTask?.cancel()
         networkMonitor.stop()
         audioDeviceManager.stopRinging()
         audioDeviceManager.stopHotPlugMonitoring()

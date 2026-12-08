@@ -66,6 +66,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshAppearance() }
             .store(in: &cancellables)
+
+        container.callManager.$isGlobalMicMuted
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshAppearance() }
+            .store(in: &cancellables)
     }
 
     func refreshAppearance() {
@@ -235,6 +240,15 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         autoAnswerItem.state = autoAnswerOn ? .on : .off
         menu.addItem(autoAnswerItem)
 
+        let globalMuteItem = NSMenuItem(
+            title: "Tắt Mic chủ động (Mute)",
+            action: #selector(toggleGlobalMuteAction),
+            keyEquivalent: ""
+        )
+        globalMuteItem.target = self
+        globalMuteItem.state = container.callManager.isGlobalMicMuted ? .on : .off
+        menu.addItem(globalMuteItem)
+
         menu.addItem(.separator())
 
         let recordingsItem = NSMenuItem(
@@ -281,6 +295,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         Task { @MainActor [weak self] in
             await self?.container.toggleAutoAnswerForActiveAccount()
         }
+    }
+
+    @objc private func toggleGlobalMuteAction() {
+        container.toggleProactiveMicMute()
     }
 
     @objc private func openRecordingsFolderAction() {

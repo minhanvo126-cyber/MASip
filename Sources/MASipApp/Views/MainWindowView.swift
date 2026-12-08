@@ -19,10 +19,6 @@ struct MainWindowView: View {
         return nil
     }
 
-    private var shouldShowBottomSection: Bool {
-        !container.callManager.activeCalls.isEmpty || container.selectedTab == .dialpad
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             topBar
@@ -38,10 +34,8 @@ struct MainWindowView: View {
             tabContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if shouldShowBottomSection {
-                Divider()
-                bottomSection
-            }
+            Divider()
+            bottomSection
         }
         .frame(minWidth: 330, idealWidth: 330, minHeight: 540, idealHeight: 540)
         .background(Color(nsColor: .windowBackgroundColor))
@@ -347,12 +341,30 @@ struct MainWindowView: View {
     }
 
     private var audioSlidersBar: some View {
-        VStack(spacing: 5) {
+        let isMicMuted = container.isMicMutedUI || container.micLevel <= 0.005
+        let isSpeakerMuted = container.isSpeakerMuted || container.speakerLevel <= 0.005
+
+        return VStack(spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: container.micLevel <= 0.01 ? "mic.slash.fill" : "mic.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(container.micLevel <= 0.01 ? .red : .secondary)
-                    .frame(width: 14)
+                Button {
+                    container.toggleProactiveMicMute()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: isMicMuted ? "mic.slash.fill" : "mic.fill")
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text(isMicMuted ? "Tắt" : "Mic")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .frame(width: 56, height: 22)
+                    .foregroundStyle(isMicMuted ? Color.white : Color.primary)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(isMicMuted ? Color.red : Color.primary.opacity(0.08))
+                    )
+                }
+                .buttonStyle(SnappyButtonStyle())
+                .help(isMicMuted ? "Mic đang tắt chủ động — bấm để bật lại (⌘M)" : "Bấm để tắt Mic chủ động trước hoặc trong khi gọi (⌘M)")
+                .accessibilityLabel("Tắt hoặc bật Mic chủ động")
 
                 Slider(
                     value: Binding(
@@ -362,18 +374,34 @@ struct MainWindowView: View {
                     in: 0.0...2.0
                 )
                 .controlSize(.mini)
+                .opacity(isMicMuted ? 0.55 : 1.0)
 
-                Text("\(Int((container.micLevel * 100).rounded()))%")
-                    .font(.system(size: 10, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .frame(width: 34, alignment: .trailing)
+                Text(isMicMuted ? "MUTE" : "\(Int((container.micLevel * 100).rounded()))%")
+                    .font(.system(size: 10, weight: isMicMuted ? .bold : .medium).monospacedDigit())
+                    .foregroundStyle(isMicMuted ? Color.red : Color.secondary)
+                    .frame(width: 38, alignment: .trailing)
             }
 
             HStack(spacing: 8) {
-                Image(systemName: container.speakerLevel <= 0.01 ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 11))
-                    .foregroundStyle(container.speakerLevel <= 0.01 ? .red : .secondary)
-                    .frame(width: 14)
+                Button {
+                    container.toggleSpeakerMute()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: isSpeakerMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                            .font(.system(size: 10.5, weight: .semibold))
+                        Text(isSpeakerMuted ? "Tắt" : "Loa")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .frame(width: 56, height: 22)
+                    .foregroundStyle(isSpeakerMuted ? Color.white : Color.primary)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(isSpeakerMuted ? Color.orange : Color.primary.opacity(0.08))
+                    )
+                }
+                .buttonStyle(SnappyButtonStyle())
+                .help(isSpeakerMuted ? "Loa đang tắt — bấm để bật lại" : "Bấm để tắt tiếng Loa nhanh")
+                .accessibilityLabel("Tắt hoặc bật Loa")
 
                 Slider(
                     value: Binding(
@@ -383,14 +411,15 @@ struct MainWindowView: View {
                     in: 0.0...2.0
                 )
                 .controlSize(.mini)
+                .opacity(isSpeakerMuted ? 0.55 : 1.0)
 
-                Text("\(Int((container.speakerLevel * 100).rounded()))%")
-                    .font(.system(size: 10, weight: .medium).monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .frame(width: 34, alignment: .trailing)
+                Text(isSpeakerMuted ? "MUTE" : "\(Int((container.speakerLevel * 100).rounded()))%")
+                    .font(.system(size: 10, weight: isSpeakerMuted ? .bold : .medium).monospacedDigit())
+                    .foregroundStyle(isSpeakerMuted ? Color.orange : Color.secondary)
+                    .frame(width: 38, alignment: .trailing)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 10)
         .padding(.vertical, 8)
     }
 

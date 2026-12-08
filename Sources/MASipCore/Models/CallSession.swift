@@ -205,6 +205,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var codecOrder: [String]
     public var disabledCodecs: Set<String>
     public var quickTransferQueues: [QuickTransferQueue]
+    public var micLevel: Float
+    public var speakerLevel: Float
 
     public init(
         autoRecordEnabled: Bool = false,
@@ -219,7 +221,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         alwaysOnTop: Bool = false,
         codecOrder: [String] = AppSettings.defaultCodecOrder,
         disabledCodecs: Set<String> = [],
-        quickTransferQueues: [QuickTransferQueue] = QuickTransferQueue.defaultVXRQueues
+        quickTransferQueues: [QuickTransferQueue] = QuickTransferQueue.defaultVXRQueues,
+        micLevel: Float = 1.0,
+        speakerLevel: Float = 1.0
     ) {
         self.autoRecordEnabled = autoRecordEnabled
         self.keepOriginalWav = keepOriginalWav
@@ -234,6 +238,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.codecOrder = codecOrder
         self.disabledCodecs = disabledCodecs
         self.quickTransferQueues = quickTransferQueues
+        self.micLevel = micLevel
+        self.speakerLevel = speakerLevel
     }
 
     public init(from decoder: Decoder) throws {
@@ -251,6 +257,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         codecOrder = try c.decodeIfPresent([String].self, forKey: .codecOrder) ?? AppSettings.defaultCodecOrder
         disabledCodecs = try c.decodeIfPresent(Set<String>.self, forKey: .disabledCodecs) ?? []
         quickTransferQueues = try c.decodeIfPresent([QuickTransferQueue].self, forKey: .quickTransferQueues) ?? QuickTransferQueue.defaultVXRQueues
+        micLevel = try c.decodeIfPresent(Float.self, forKey: .micLevel) ?? 1.0
+        speakerLevel = try c.decodeIfPresent(Float.self, forKey: .speakerLevel) ?? 1.0
     }
 }
 

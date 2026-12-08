@@ -1,6 +1,7 @@
 #include "pj_bridge.h"
 
 #include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,8 +33,37 @@ static pjsua_transport_id g_tls_tp_id = PJSUA_INVALID_ID;
 static char g_stun_server_buf[256];
 static float g_mic_gain = 1.0f;
 static float g_speaker_gain = 1.0f;
+static bool g_global_mic_muted = false;
 static bool g_call_muted[MASIP_MAX_CALLS];
 static MasipRecorderSlot g_recorders[MASIP_MAX_RECORDERS];
+
+static float map_perceptual_gain(float ui_level) {
+    if (ui_level <= 0.005f) {
+        return 0.0f;
+    }
+    if (ui_level <= 1.0f) {
+        float mapped = powf(ui_level, 2.5f);
+        return (mapped < 0.012f) ? 0.012f : mapped;
+    }
+    if (ui_level > 2.0f) {
+        ui_level = 2.0f;
+    }
+    return powf(ui_level, 2.0f);
+}
+
+static bool is_call_muted_locked(pjsua_call_id call_id) {
+    return g_global_mic_muted || (call_id >= 0 && call_id < MASIP_MAX_CALLS && g_call_muted[call_id]);
+}
+
+static void apply_current_audio_gains(void) {
+    if (!g_initialized) {
+        return;
+    }
+    float eff_mic = g_global_mic_muted ? 0.0f : map_perceptual_gain(g_mic_gain);
+    float eff_spk = map_perceptual_gain(g_speaker_gain);
+    pjsua_conf_adjust_rx_level(0, eff_mic);
+    pjsua_conf_adjust_tx_level(0, eff_spk);
+}
 
 static _Thread_local pj_thread_desc g_pj_thread_desc;
 
@@ -180,7 +210,7 @@ static void on_reg_state2_cb(pjsua_acc_id acc_id, pjsua_reg_info *info) {
 
 static void on_incoming_call_cb(pjsua_acc_id acc_id, pjsua_call_id call_id, pjsip_rx_data *rdata) {
     if (call_id >= 0 && call_id < MASIP_MAX_CALLS) {
-        g_call_muted[call_id] = false;
+        g_call_muted[call_id] = g_global_mic_muted;
     }
     if (g_callbacks.on_incoming_call == NULL) {
         return;
@@ -300,10 +330,13 @@ static void on_call_media_state_cb(pjsua_call_id call_id) {
             break;
         case PJSUA_CALL_MEDIA_ACTIVE:
             media_status = 1;
+            apply_current_audio_gains();
             if (ci.conf_slot != PJSUA_INVALID_ID) {
                 pjsua_conf_connect(ci.conf_slot, 0);
-                if (call_id < 0 || call_id >= MASIP_MAX_CALLS || !g_call_muted[call_id]) {
+                if (!is_call_muted_locked(call_id)) {
                     pjsua_conf_connect(0, ci.conf_slot);
+                } else {
+                    pjsua_conf_disconnect(0, ci.conf_slot);
                 }
             }
             break;
@@ -378,6 +411,7 @@ int32_t pj_bridge_init(const PjBridgeCallbacks *callbacks, const char *stun_serv
     }
     memset(g_call_muted, 0, sizeof(g_call_muted));
     memset(g_recorders, 0, sizeof(g_recorders));
+    g_global_mic_muted = false;
     g_mic_gain = 1.0f;
     g_speaker_gain = 1.0f;
 
@@ -618,7 +652,7 @@ int32_t pj_bridge_make_call(int32_t acc_id, const char *target_uri) {
         return -(int32_t)status;
     }
     if (call_id >= 0 && call_id < MASIP_MAX_CALLS) {
-        g_call_muted[call_id] = false;
+        g_call_muted[call_id] = g_global_mic_muted;
     }
     return (int32_t)call_id;
 }
@@ -668,9 +702,10 @@ int32_t pj_bridge_set_hold(int32_t call_id, bool on_hold) {
             return 0;
         }
         if (!on_hold && ci.media_status == PJSUA_CALL_MEDIA_ACTIVE) {
+            apply_current_audio_gains();
             if (ci.conf_slot != PJSUA_INVALID_ID) {
                 pjsua_conf_connect(ci.conf_slot, 0);
-                if (call_id >= MASIP_MAX_CALLS || !g_call_muted[call_id]) {
+                if (!is_call_muted_locked(cid)) {
                     pjsua_conf_connect(0, ci.conf_slot);
                 }
             }
@@ -692,6 +727,9 @@ int32_t pj_bridge_set_hold(int32_t call_id, bool on_hold) {
         }
 
         if (status == PJ_SUCCESS) {
+            if (!on_hold) {
+                apply_current_audio_gains();
+            }
             return 0;
         }
         if (status != PJ_EBUSY) {
@@ -706,8 +744,9 @@ int32_t pj_bridge_set_hold(int32_t call_id, bool on_hold) {
             pjsua_conf_disconnect(0, ci.conf_slot);
             pjsua_conf_disconnect(ci.conf_slot, 0);
         } else {
+            apply_current_audio_gains();
             pjsua_conf_connect(ci.conf_slot, 0);
-            if (call_id >= MASIP_MAX_CALLS || !g_call_muted[call_id]) {
+            if (!is_call_muted_locked(cid)) {
                 pjsua_conf_connect(0, ci.conf_slot);
             }
         }
@@ -725,6 +764,10 @@ int32_t pj_bridge_set_mute(int32_t call_id, bool muted) {
     }
     if (call_id < MASIP_MAX_CALLS) {
         g_call_muted[call_id] = muted;
+    }
+    if (!muted && g_global_mic_muted) {
+        g_global_mic_muted = false;
+        apply_current_audio_gains();
     }
 
     pjsua_call_info ci;
@@ -747,6 +790,47 @@ int32_t pj_bridge_set_mute(int32_t call_id, bool muted) {
                 pjsua_conf_disconnect(0, g_recorders[i].rec_port);
             } else {
                 pjsua_conf_connect(0, g_recorders[i].rec_port);
+            }
+        }
+    }
+
+    return 0;
+}
+
+int32_t pj_bridge_set_global_mute(bool muted) {
+    ensure_pj_thread();
+
+    if (!g_initialized) {
+        return -1;
+    }
+
+    g_global_mic_muted = muted;
+    apply_current_audio_gains();
+
+    pjsua_call_id call_ids[MASIP_MAX_CALLS];
+    unsigned count = MASIP_MAX_CALLS;
+    if (pjsua_enum_calls(call_ids, &count) == PJ_SUCCESS) {
+        for (unsigned i = 0; i < count; ++i) {
+            pjsua_call_id cid = call_ids[i];
+            if (cid >= 0 && cid < MASIP_MAX_CALLS) {
+                g_call_muted[cid] = muted;
+            }
+            pjsua_call_info ci;
+            if (pjsua_call_get_info(cid, &ci) == PJ_SUCCESS && ci.conf_slot != PJSUA_INVALID_ID) {
+                if (muted) {
+                    pjsua_conf_disconnect(0, ci.conf_slot);
+                } else if (ci.media_status == PJSUA_CALL_MEDIA_ACTIVE) {
+                    pjsua_conf_connect(0, ci.conf_slot);
+                }
+            }
+            for (int r = 0; r < MASIP_MAX_RECORDERS; ++r) {
+                if (g_recorders[r].active && g_recorders[r].call_id == cid) {
+                    if (muted) {
+                        pjsua_conf_disconnect(0, g_recorders[r].rec_port);
+                    } else {
+                        pjsua_conf_connect(0, g_recorders[r].rec_port);
+                    }
+                }
             }
         }
     }
@@ -847,7 +931,7 @@ int32_t pj_bridge_start_recording(int32_t call_id, const char *file_path) {
         return -1;
     }
 
-    if (call_id >= MASIP_MAX_CALLS || !g_call_muted[call_id]) {
+    if (!is_call_muted_locked((pjsua_call_id)call_id)) {
         pjsua_conf_connect(0, rec_port);
     }
     if (ci.conf_slot != PJSUA_INVALID_ID) {
@@ -910,6 +994,9 @@ int32_t pj_bridge_set_sound_devices(int32_t capture_dev, int32_t playback_dev) {
     param.playback_dev = (int)playback_dev;
     param.mode = (pjsua_call_get_count() == 0) ? PJSUA_SND_DEV_NO_IMMEDIATE_OPEN : 0;
     pj_status_t status = pjsua_set_snd_dev2(&param);
+    if (status == PJ_SUCCESS) {
+        apply_current_audio_gains();
+    }
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
@@ -955,6 +1042,9 @@ int32_t pj_bridge_set_sound_devices_by_name(const char *capture_name, const char
     param.playback_dev = play_dev;
     param.mode = (pjsua_call_get_count() == 0) ? PJSUA_SND_DEV_NO_IMMEDIATE_OPEN : 0;
     status = pjsua_set_snd_dev2(&param);
+    if (status == PJ_SUCCESS) {
+        apply_current_audio_gains();
+    }
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
@@ -966,9 +1056,12 @@ int32_t pj_bridge_set_mic_gain(float level) {
     }
     if (level < 0.0f) {
         level = 0.0f;
+    } else if (level > 2.0f) {
+        level = 2.0f;
     }
     g_mic_gain = level;
-    pj_status_t status = pjsua_conf_adjust_rx_level(0, level);
+    float eff = g_global_mic_muted ? 0.0f : map_perceptual_gain(g_mic_gain);
+    pj_status_t status = pjsua_conf_adjust_rx_level(0, eff);
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
@@ -980,9 +1073,12 @@ int32_t pj_bridge_set_speaker_gain(float level) {
     }
     if (level < 0.0f) {
         level = 0.0f;
+    } else if (level > 2.0f) {
+        level = 2.0f;
     }
     g_speaker_gain = level;
-    pj_status_t status = pjsua_conf_adjust_tx_level(0, level);
+    float eff = map_perceptual_gain(g_speaker_gain);
+    pj_status_t status = pjsua_conf_adjust_tx_level(0, eff);
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
@@ -1147,6 +1243,12 @@ int32_t pj_bridge_set_mute(int32_t call_id, bool muted) {
         return -1;
     }
     return 0;
+}
+
+int32_t pj_bridge_set_global_mute(bool muted) {
+    ensure_pj_thread();
+    (void)muted;
+    return g_stub_initialized ? 0 : -1;
 }
 
 int32_t pj_bridge_send_dtmf(int32_t call_id, const char *digits, int32_t mode) {

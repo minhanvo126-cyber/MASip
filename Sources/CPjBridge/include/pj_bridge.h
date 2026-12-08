@@ -86,6 +86,7 @@ int32_t pj_bridge_answer_call(int32_t call_id, int32_t status_code);
 int32_t pj_bridge_hangup_call(int32_t call_id, int32_t status_code);
 int32_t pj_bridge_set_hold(int32_t call_id, bool on_hold);
 int32_t pj_bridge_set_mute(int32_t call_id, bool muted);
+int32_t pj_bridge_set_global_mute(bool muted);
 int32_t pj_bridge_send_dtmf(int32_t call_id, const char *digits, int32_t mode);
 
 int32_t pj_bridge_transfer_call(int32_t call_id, const char *target_uri);

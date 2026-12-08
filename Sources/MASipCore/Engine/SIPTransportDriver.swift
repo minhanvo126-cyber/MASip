@@ -60,6 +60,7 @@ public protocol SIPTransportDriver: AnyObject, Sendable {
     func hangupCall(callId: Int32, statusCode: Int32) async throws
     func setHold(callId: Int32, onHold: Bool) async throws
     func setMute(callId: Int32, muted: Bool) async throws
+    func setGlobalMicMuted(_ muted: Bool) async throws
     func sendDTMF(callId: Int32, digits: String, mode: DTMFMode) async throws
 
     func blindTransfer(callId: Int32, targetURI: String) async throws

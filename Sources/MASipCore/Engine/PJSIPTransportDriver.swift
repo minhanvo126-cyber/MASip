@@ -247,6 +247,12 @@ public final class PJSIPTransportDriver: SIPTransportDriver, @unchecked Sendable
         }
     }
 
+    public func setGlobalMicMuted(_ muted: Bool) async throws {
+        try await performStatusOperation("setGlobalMicMuted") {
+            pj_bridge_set_global_mute(muted)
+        }
+    }
+
     public func sendDTMF(callId: Int32, digits: String, mode: DTMFMode) async throws {
         let modeCode: Int32
         switch mode {

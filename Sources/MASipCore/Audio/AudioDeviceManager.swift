@@ -131,6 +131,10 @@ public final class AudioDeviceManager: ObservableObject {
         ringController.playSingleCallBeep(outputDeviceId: outputDeviceId)
     }
 
+    public func setOutputGain(_ uiLevel: Float) {
+        ringController.setOutputGain(uiLevel)
+    }
+
     // MARK: - Hot-Plug & Resolution Helpers
 
     private func handleHotPlugEvent() {
@@ -356,6 +360,7 @@ private final class CoreAudioListenerStorage: @unchecked Sendable {
 
 private final class RingAudioController: @unchecked Sendable {
     private let lock = NSLock()
+    private var outputGain: Float = 1.0
     private var ringEngine: AVAudioEngine?
     private var ringPlayer: AVAudioPlayerNode?
     private var ringAudioFile: AVAudioFile?
@@ -365,13 +370,49 @@ private final class RingAudioController: @unchecked Sendable {
     private var beepPlayer: AVAudioPlayerNode?
     private var beepStopWorkItem: DispatchWorkItem?
 
+    private static func mappedPlaybackVolume(for uiLevel: Float) -> (mixer: Float, player: Float) {
+        let clamped = max(0.0, min(2.0, uiLevel))
+        if clamped <= 0.005 {
+            return (0.0, 0.0)
+        }
+        if clamped <= 1.0 {
+            return (powf(clamped, 2.2), 1.0)
+        }
+        return (1.0, min(2.5, powf(clamped, 1.5)))
+    }
+
+    func setOutputGain(_ uiLevel: Float) {
+        let clamped = max(0.0, min(2.0, uiLevel))
+        let volumes = Self.mappedPlaybackVolume(for: clamped)
+
+        lock.lock()
+        outputGain = clamped
+        let activeRingEngine = ringEngine
+        let activeRingPlayer = ringPlayer
+        let activeBeepEngine = beepEngine
+        let activeBeepPlayer = beepPlayer
+        lock.unlock()
+
+        activeRingEngine?.mainMixerNode.outputVolume = volumes.mixer
+        activeRingPlayer?.volume = volumes.player
+        activeBeepEngine?.mainMixerNode.outputVolume = volumes.mixer
+        activeBeepPlayer?.volume = volumes.player
+    }
+
     func startRinging(customSoundURL: URL?, outputDeviceId: AudioDeviceID?) {
         stopRinging()
+
+        lock.lock()
+        let currentGain = outputGain
+        lock.unlock()
+        let volumes = Self.mappedPlaybackVolume(for: currentGain)
 
         let sessionToken = UUID()
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
         engine.attach(player)
+        engine.mainMixerNode.outputVolume = volumes.mixer
+        player.volume = volumes.player
 
         Self.configureOutputDevice(outputDeviceId, on: engine)
 
@@ -442,9 +483,16 @@ private final class RingAudioController: @unchecked Sendable {
     func playSingleCallBeep(outputDeviceId: AudioDeviceID?) {
         stopBeep()
 
+        lock.lock()
+        let currentGain = outputGain
+        lock.unlock()
+        let volumes = Self.mappedPlaybackVolume(for: currentGain)
+
         let engine = AVAudioEngine()
         let player = AVAudioPlayerNode()
         engine.attach(player)
+        engine.mainMixerNode.outputVolume = volumes.mixer
+        player.volume = volumes.player
 
         Self.configureOutputDevice(outputDeviceId, on: engine)
 

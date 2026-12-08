@@ -40,6 +40,7 @@ public final class CallManager: ObservableObject {
     @Published public private(set) var activeCalls: [CallSession] = []
     @Published public private(set) var registrationStates: [UUID: RegistrationState] = [:]
     @Published public var isDNDEnabled: Bool = false
+    @Published public private(set) var isGlobalMicMuted: Bool = false
     @Published public var activeAccountId: UUID?
     @Published public private(set) var missedCallCount: Int = 0
     @Published public private(set) var lastCallErrorMessage: String?
@@ -201,6 +202,7 @@ public final class CallManager: ObservableObject {
                 remoteURI: targetURI,
                 remoteName: lookupContactName(rawInput: rawInput, targetURI: targetURI),
                 state: .calling,
+                isMuted: isGlobalMicMuted,
                 startTime: Date()
             )
             activeCalls.append(session)
@@ -304,21 +306,56 @@ public final class CallManager: ObservableObject {
         }
     }
 
+    public func setGlobalMicMuted(_ muted: Bool) async throws {
+        let previousGlobal = isGlobalMicMuted
+        let previousCallMuteStates = Dictionary(
+            activeCalls.map { ($0.uuid, $0.isMuted) },
+            uniquingKeysWith: { _, latest in latest }
+        )
+
+        isGlobalMicMuted = muted
+        for idx in activeCalls.indices where activeCalls[idx].state != .disconnected {
+            activeCalls[idx].isMuted = muted
+        }
+
+        do {
+            try await driver.setGlobalMicMuted(muted)
+        } catch {
+            isGlobalMicMuted = previousGlobal
+            for idx in activeCalls.indices {
+                if let prev = previousCallMuteStates[activeCalls[idx].uuid] {
+                    activeCalls[idx].isMuted = prev
+                }
+            }
+            throw error
+        }
+    }
+
+    public func toggleGlobalMicMute() async throws {
+        try await setGlobalMicMuted(!isGlobalMicMuted)
+    }
+
     public func toggleMute(callUUID: UUID) async throws {
         guard let index = activeCalls.firstIndex(where: { $0.uuid == callUUID }) else {
             throw CallManagerError.callNotFound(callUUID)
         }
 
         let previousMuted = activeCalls[index].isMuted
+        let previousGlobal = isGlobalMicMuted
         let nextMuted = !previousMuted
         let callId = activeCalls[index].callId
         activeCalls[index].isMuted = nextMuted
+        if !nextMuted && isGlobalMicMuted {
+            isGlobalMicMuted = false
+        }
+
         do {
             try await driver.setMute(callId: callId, muted: nextMuted)
         } catch {
             if let refreshedIndex = activeCalls.firstIndex(where: { $0.uuid == callUUID }) {
                 activeCalls[refreshedIndex].isMuted = previousMuted
             }
+            isGlobalMicMuted = previousGlobal
             throw error
         }
     }
@@ -406,6 +443,7 @@ public final class CallManager: ObservableObject {
                 remoteURI: targetURI,
                 remoteName: lookupContactName(rawInput: rawColleagueTarget, targetURI: targetURI),
                 state: .calling,
+                isMuted: isGlobalMicMuted,
                 startTime: Date(),
                 isConsultationCall: true,
                 consultingForCallUUID: customerCallUUID
@@ -485,7 +523,10 @@ public final class CallManager: ObservableObject {
 
         for slot in slots {
             try await driver.conferenceConnect(sourcePort: slot, sinkPort: 0)
-            try await driver.conferenceConnect(sourcePort: 0, sinkPort: slot)
+            let callForSlot = activeCalls.first(where: { $0.mediaSlot == slot })
+            if !isGlobalMicMuted && !(callForSlot?.isMuted ?? false) {
+                try await driver.conferenceConnect(sourcePort: 0, sinkPort: slot)
+            }
         }
 
         for i in 0..<slots.count {
@@ -617,6 +658,7 @@ public final class CallManager: ObservableObject {
             remoteURI: remoteURI,
             remoteName: resolvedName,
             state: .incoming,
+            isMuted: isGlobalMicMuted,
             startTime: Date(),
             autoAnswerRequested: shouldAutoAnswer
         )

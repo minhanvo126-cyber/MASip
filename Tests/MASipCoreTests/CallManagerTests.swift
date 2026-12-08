@@ -356,4 +356,108 @@ final class CallManagerTests: XCTestCase {
         XCTAssertEqual(manager.activeCalls.first(where: { $0.uuid == callUUID })?.state, .confirmed)
         XCTAssertTrue(driver.recordedCommands.contains(.setHold(callId: callId, onHold: false)))
     }
+
+    func testProactiveMicMuteAppliesToIncomingAndOutgoingCallsAndUnmutesCleanly() async throws {
+        let driver = MockSIPTransportDriver()
+        let manager = CallManager(driver: driver)
+        defer { manager.stop() }
+
+        let account = makeDefaultAccount()
+        manager.start()
+        await manager.syncAccounts([account], passwords: [account.id: "secret"])
+
+        try await manager.setGlobalMicMuted(true)
+        XCTAssertTrue(manager.isGlobalMicMuted)
+        XCTAssertTrue(driver.recordedCommands.contains(.setGlobalMicMuted(true)))
+
+        driver.emit(
+            .incomingCall(
+                accountId: 1,
+                callId: 301,
+                remoteURI: "sip:0901000301@pbx.vn",
+                remoteName: "Khách Mute",
+                callInfoHeader: nil,
+                alertInfoHeader: nil
+            )
+        )
+        await waitUntil {
+            manager.activeCalls.contains(where: { $0.callId == 301 })
+        }
+        let incomingCall = try XCTUnwrap(manager.activeCalls.first(where: { $0.callId == 301 }))
+        XCTAssertTrue(incomingCall.isMuted)
+
+        let outgoingUUID = try await manager.makeCall(rawInput: "0901000302")
+        let outgoingCall = try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == outgoingUUID }))
+        XCTAssertTrue(outgoingCall.isMuted)
+
+        try await manager.toggleMute(callUUID: outgoingUUID)
+        XCTAssertFalse(manager.isGlobalMicMuted)
+        XCTAssertFalse(try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == outgoingUUID })).isMuted)
+        XCTAssertTrue(try XCTUnwrap(manager.activeCalls.first(where: { $0.callId == 301 })).isMuted)
+        XCTAssertTrue(driver.recordedCommands.contains(.setMute(callId: outgoingCall.callId, muted: false)))
+        XCTAssertFalse(driver.recordedCommands.contains(.setGlobalMicMuted(false)))
+    }
+
+    func testGlobalMicMuteTogglesActiveCallsAndPersistsAfterHangup() async throws {
+        let driver = MockSIPTransportDriver()
+        let manager = CallManager(driver: driver)
+        defer { manager.stop() }
+
+        let account = makeDefaultAccount()
+        manager.start()
+        await manager.syncAccounts([account], passwords: [account.id: "secret"])
+
+        let callUUID = try await manager.makeCall(rawInput: "0902222333")
+        let callId = try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == callUUID })?.callId)
+        driver.emit(.callStateChanged(callId: callId, state: .confirmed, lastStatusCode: 200, stateText: "CONFIRMED"))
+        await waitUntil {
+            manager.activeCalls.first(where: { $0.uuid == callUUID })?.state == .confirmed
+        }
+
+        try await manager.toggleGlobalMicMute()
+        XCTAssertTrue(manager.isGlobalMicMuted)
+        XCTAssertTrue(try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == callUUID })).isMuted)
+        XCTAssertTrue(driver.recordedCommands.contains(.setGlobalMicMuted(true)))
+
+        try await manager.hangup(callUUID: callUUID)
+        XCTAssertTrue(manager.activeCalls.isEmpty)
+        XCTAssertTrue(manager.isGlobalMicMuted)
+    }
+
+    func testMergeConferenceRespectsGlobalMicMute() async throws {
+        let driver = MockSIPTransportDriver()
+        let manager = CallManager(driver: driver)
+        defer { manager.stop() }
+
+        let account = makeDefaultAccount()
+        manager.start()
+        await manager.syncAccounts([account], passwords: [account.id: "secret"])
+
+        try await manager.setGlobalMicMuted(true)
+
+        let call1UUID = try await manager.makeCall(rawInput: "0901111011")
+        let call1Id = try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == call1UUID })?.callId)
+        driver.emit(.callStateChanged(callId: call1Id, state: .confirmed, lastStatusCode: 200, stateText: "CONFIRMED"))
+        driver.emit(.callMediaReady(callId: call1Id, mediaSlot: 1, isActive: true, isLocalHold: false, isRemoteHold: false))
+        await waitUntil {
+            let call = manager.activeCalls.first(where: { $0.uuid == call1UUID })
+            return call?.state == .confirmed && call?.mediaSlot == 1
+        }
+
+        let call2UUID = try await manager.makeCall(rawInput: "0901111012")
+        let call2Id = try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == call2UUID })?.callId)
+        driver.emit(.callStateChanged(callId: call2Id, state: .confirmed, lastStatusCode: 200, stateText: "CONFIRMED"))
+        driver.emit(.callMediaReady(callId: call2Id, mediaSlot: 2, isActive: true, isLocalHold: false, isRemoteHold: false))
+        await waitUntil {
+            let call = manager.activeCalls.first(where: { $0.uuid == call2UUID })
+            return call?.state == .confirmed && call?.mediaSlot == 2
+        }
+
+        try await manager.mergeConference()
+
+        XCTAssertTrue(driver.recordedCommands.contains(.conferenceConnect(sourcePort: 1, sinkPort: 0)))
+        XCTAssertTrue(driver.recordedCommands.contains(.conferenceConnect(sourcePort: 2, sinkPort: 0)))
+        XCTAssertFalse(driver.recordedCommands.contains(.conferenceConnect(sourcePort: 0, sinkPort: 1)))
+        XCTAssertFalse(driver.recordedCommands.contains(.conferenceConnect(sourcePort: 0, sinkPort: 2)))
+    }
 }
