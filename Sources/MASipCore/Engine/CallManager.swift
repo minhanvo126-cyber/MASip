@@ -35,7 +35,7 @@ public enum CallManagerError: Error, LocalizedError, Equatable, Sendable {
 
 @MainActor
 public final class CallManager: ObservableObject {
-    public static let maxConcurrentCalls = 8
+    public nonisolated static let maxConcurrentCalls = 8
 
     @Published public private(set) var activeCalls: [CallSession] = []
     @Published public private(set) var registrationStates: [UUID: RegistrationState] = [:]

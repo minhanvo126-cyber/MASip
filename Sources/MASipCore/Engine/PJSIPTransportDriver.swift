@@ -62,7 +62,7 @@ public final class PJSIPTransportDriver: SIPTransportDriver, @unchecked Sendable
             callbacks.on_call_state = { context, callId, stateCode, lastStatusCode, stateTextPtr in
                 guard let context else { return }
                 let driver = Unmanaged<PJSIPTransportDriver>.fromOpaque(context).takeUnretainedValue()
-                guard let mappedState = Self.mapCallState(stateCode) else { return }
+                guard let mappedState = PJSIPTransportDriver.mapCallState(stateCode) else { return }
                 let stateText = stateTextPtr.map { String(cString: $0) } ?? ""
                 driver.continuation.yield(
                     .callStateChanged(
