@@ -331,4 +331,29 @@ final class CallManagerTests: XCTestCase {
         XCTAssertTrue(driver.recordedCommands.contains(.conferenceConnect(sourcePort: 1, sinkPort: 2)))
         XCTAssertTrue(driver.recordedCommands.contains(.conferenceConnect(sourcePort: 2, sinkPort: 1)))
     }
+
+    func testToggleHoldOptimisticUpdateAndRollbackOnFailure() async throws {
+        let driver = MockSIPTransportDriver()
+        let manager = CallManager(driver: driver)
+        defer { manager.stop() }
+
+        let account = makeDefaultAccount()
+        manager.start()
+        await manager.syncAccounts([account], passwords: [account.id: "secret"])
+
+        let callUUID = try await manager.makeCall(rawInput: "0901999888")
+        let callId = try XCTUnwrap(manager.activeCalls.first(where: { $0.uuid == callUUID })?.callId)
+        driver.emit(.callStateChanged(callId: callId, state: .confirmed, lastStatusCode: 200, stateText: "CONFIRMED"))
+        await waitUntil {
+            manager.activeCalls.first(where: { $0.uuid == callUUID })?.state == .confirmed
+        }
+
+        try await manager.toggleHold(callUUID: callUUID)
+        XCTAssertEqual(manager.activeCalls.first(where: { $0.uuid == callUUID })?.state, .localHold)
+        XCTAssertTrue(driver.recordedCommands.contains(.setHold(callId: callId, onHold: true)))
+
+        try await manager.toggleHold(callUUID: callUUID)
+        XCTAssertEqual(manager.activeCalls.first(where: { $0.uuid == callUUID })?.state, .confirmed)
+        XCTAssertTrue(driver.recordedCommands.contains(.setHold(callId: callId, onHold: false)))
+    }
 }

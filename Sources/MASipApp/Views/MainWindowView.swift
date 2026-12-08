@@ -53,11 +53,12 @@ struct MainWindowView: View {
     // MARK: - Top Bar
 
     private var topBar: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             accountMenu
 
             Spacer(minLength: 4)
 
+            autoAnswerButton
             dndButton
             alwaysOnTopButton
             quickSettingsButton
@@ -134,6 +135,34 @@ struct MainWindowView: View {
         .help("Chọn nhanh tài khoản gọi ra")
     }
 
+    private var autoAnswerButton: some View {
+        let isAutoAnswer = container.activeAccount?.autoAnswer ?? false
+        let hasAccount = container.activeAccount != nil
+        return Button {
+            Task { @MainActor in
+                await container.toggleAutoAnswerForActiveAccount()
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: isAutoAnswer ? "phone.arrow.down.left.fill" : "phone.arrow.down.left")
+                    .font(.system(size: 10.5, weight: .semibold))
+                Text("AA")
+                    .font(.system(size: 10, weight: .bold))
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 5)
+            .foregroundStyle(isAutoAnswer ? Color.white : Color.secondary)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(isAutoAnswer ? Color.green : Color.primary.opacity(0.06))
+            )
+        }
+        .buttonStyle(SnappyButtonStyle())
+        .disabled(!hasAccount)
+        .help(isAutoAnswer ? "Tự động bắt máy đang BẬT (bấm để tắt)" : "Bật tự động bắt máy (Auto-Answer)")
+        .accessibilityLabel("Tự động bắt máy")
+    }
+
     private var dndButton: some View {
         let isDND = container.callManager.isDNDEnabled
         return Button {
@@ -141,11 +170,11 @@ struct MainWindowView: View {
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: isDND ? "moon.fill" : "moon")
-                    .font(.system(size: 11, weight: .semibold))
-                Text("DND")
                     .font(.system(size: 10.5, weight: .semibold))
+                Text("DND")
+                    .font(.system(size: 10, weight: .semibold))
             }
-            .padding(.horizontal, 7)
+            .padding(.horizontal, 6)
             .padding(.vertical, 5)
             .foregroundStyle(isDND ? Color.white : Color.secondary)
             .background(
@@ -153,7 +182,7 @@ struct MainWindowView: View {
                     .fill(isDND ? Color.purple : Color.primary.opacity(0.06))
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SnappyButtonStyle())
         .help("Không làm phiền (DND) — ⌘D")
         .accessibilityLabel("Không làm phiền")
     }
@@ -169,14 +198,14 @@ struct MainWindowView: View {
         } label: {
             Image(systemName: isPinned ? "pin.fill" : "pin")
                 .font(.system(size: 11.5, weight: .semibold))
-                .frame(width: 26, height: 24)
+                .frame(width: 24, height: 24)
                 .foregroundStyle(isPinned ? Color.accentColor : Color.secondary)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .fill(isPinned ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SnappyButtonStyle())
         .help(isPinned ? "Bỏ ghim luôn nổi trên cùng" : "Ghim luôn hiển thị trên cùng")
         .accessibilityLabel("Always on Top")
     }
@@ -188,14 +217,14 @@ struct MainWindowView: View {
         } label: {
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 12, weight: .medium))
-                .frame(width: 26, height: 24)
+                .frame(width: 24, height: 24)
                 .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
                 .background(
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .fill(isSelected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SnappyButtonStyle())
         .help("Mở nhanh Cài đặt — ⌘4")
         .accessibilityLabel("Cài đặt")
     }
@@ -227,7 +256,7 @@ struct MainWindowView: View {
                     .foregroundStyle(.secondary)
                     .padding(4)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Đóng thông báo")
         }
         .padding(.horizontal, 10)
@@ -284,7 +313,7 @@ struct MainWindowView: View {
                     .fill(isSelected ? Color.accentColor.opacity(0.13) : Color.clear)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SnappyButtonStyle())
     }
 
     // MARK: - Tab Content

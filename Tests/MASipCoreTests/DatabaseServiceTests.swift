@@ -121,4 +121,26 @@ final class DatabaseServiceTests: XCTestCase {
         try store.deletePassword(forAccountId: id)
         XCTAssertNil(try store.loadPassword(forAccountId: id))
     }
+
+    func testAppSettingsBackwardCompatibilityLoadsDefaultVXRQueues() throws {
+        let legacyJSON = """
+        {
+            "autoRecordEnabled": true,
+            "keepOriginalWav": false,
+            "recordingsDirectory": "/tmp/rec",
+            "aecEnabled": true,
+            "singleCallBeepEnabled": true,
+            "alwaysOnTop": false,
+            "codecOrder": ["PCMA/8000", "PCMU/8000"],
+            "disabledCodecs": []
+        }
+        """
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(legacyJSON.utf8))
+        XCTAssertTrue(decoded.autoRecordEnabled)
+        XCTAssertEqual(decoded.quickTransferQueues.count, 6)
+        XCTAssertEqual(decoded.quickTransferQueues.first?.id, "99001")
+        XCTAssertEqual(decoded.quickTransferQueues.first?.name, "VXR Booking")
+        XCTAssertEqual(decoded.quickTransferQueues.last?.id, "90075")
+        XCTAssertEqual(decoded.quickTransferQueues.last?.name, "VXR Booking BPO")
+    }
 }

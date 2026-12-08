@@ -154,6 +154,25 @@ public struct ContactEntry: Codable, Identifiable, Equatable, Hashable, Sendable
     }
 }
 
+public struct QuickTransferQueue: Codable, Identifiable, Equatable, Hashable, Sendable {
+    public var id: String
+    public var name: String
+
+    public init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+
+    public static let defaultVXRQueues: [QuickTransferQueue] = [
+        QuickTransferQueue(id: "99001", name: "VXR Booking"),
+        QuickTransferQueue(id: "99006", name: "VXR Incident"),
+        QuickTransferQueue(id: "99003", name: "VXR Platform"),
+        QuickTransferQueue(id: "90071", name: "VXR Services"),
+        QuickTransferQueue(id: "90072", name: "VXR Goyolo"),
+        QuickTransferQueue(id: "90075", name: "VXR Booking BPO")
+    ]
+}
+
 public struct AppSettings: Codable, Equatable, Sendable {
     public static let defaultCodecOrder: [String] = [
         "PCMA/8000",
@@ -185,6 +204,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var alwaysOnTop: Bool
     public var codecOrder: [String]
     public var disabledCodecs: Set<String>
+    public var quickTransferQueues: [QuickTransferQueue]
 
     public init(
         autoRecordEnabled: Bool = false,
@@ -198,7 +218,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         singleCallBeepEnabled: Bool = true,
         alwaysOnTop: Bool = false,
         codecOrder: [String] = AppSettings.defaultCodecOrder,
-        disabledCodecs: Set<String> = []
+        disabledCodecs: Set<String> = [],
+        quickTransferQueues: [QuickTransferQueue] = QuickTransferQueue.defaultVXRQueues
     ) {
         self.autoRecordEnabled = autoRecordEnabled
         self.keepOriginalWav = keepOriginalWav
@@ -212,6 +233,24 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.alwaysOnTop = alwaysOnTop
         self.codecOrder = codecOrder
         self.disabledCodecs = disabledCodecs
+        self.quickTransferQueues = quickTransferQueues
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        autoRecordEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoRecordEnabled) ?? false
+        keepOriginalWav = try c.decodeIfPresent(Bool.self, forKey: .keepOriginalWav) ?? false
+        recordingsDirectory = try c.decodeIfPresent(String.self, forKey: .recordingsDirectory) ?? AppSettings.defaultRecordingsDirectory
+        customRingtonePath = try c.decodeIfPresent(String.self, forKey: .customRingtonePath)
+        selectedInputDeviceUID = try c.decodeIfPresent(String.self, forKey: .selectedInputDeviceUID)
+        selectedOutputDeviceUID = try c.decodeIfPresent(String.self, forKey: .selectedOutputDeviceUID)
+        selectedRingDeviceUID = try c.decodeIfPresent(String.self, forKey: .selectedRingDeviceUID)
+        aecEnabled = try c.decodeIfPresent(Bool.self, forKey: .aecEnabled) ?? true
+        singleCallBeepEnabled = try c.decodeIfPresent(Bool.self, forKey: .singleCallBeepEnabled) ?? true
+        alwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? false
+        codecOrder = try c.decodeIfPresent([String].self, forKey: .codecOrder) ?? AppSettings.defaultCodecOrder
+        disabledCodecs = try c.decodeIfPresent(Set<String>.self, forKey: .disabledCodecs) ?? []
+        quickTransferQueues = try c.decodeIfPresent([QuickTransferQueue].self, forKey: .quickTransferQueues) ?? QuickTransferQueue.defaultVXRQueues
     }
 }
 

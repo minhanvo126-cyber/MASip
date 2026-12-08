@@ -70,7 +70,7 @@ struct ContactsView: View {
                                         .font(.system(size: 10.5, weight: .medium))
                                         .foregroundStyle(Color.accentColor)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(SnappyButtonStyle())
                             }
                             .padding(.top, container.contacts.isEmpty ? 0 : 6)
 
@@ -128,7 +128,7 @@ struct ContactsView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SnappyButtonStyle())
                     .help("Xóa tìm kiếm")
                 }
             }
@@ -154,7 +154,7 @@ struct ContactsView: View {
                         .foregroundStyle(.white)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.accentColor))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SnappyButtonStyle())
 
                 Menu {
                     Button {
@@ -206,7 +206,7 @@ struct ContactsView: View {
                             .fill(Color.primary.opacity(0.07))
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SnappyButtonStyle())
                 .disabled(isImportingSystemContacts)
                 .help("Đọc danh bạ từ ứng dụng Contacts của macOS")
 
@@ -233,7 +233,7 @@ struct ContactsView: View {
                     .font(.system(size: 9.5, weight: .bold))
                     .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 6)
@@ -314,7 +314,7 @@ struct ContactsView: View {
                                 .foregroundStyle(.primary)
                                 .background(Circle().fill(Color.primary.opacity(0.07)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(SnappyButtonStyle())
                         .help("Sửa liên hệ")
 
                         Button {
@@ -327,7 +327,7 @@ struct ContactsView: View {
                                 .foregroundStyle(.red)
                                 .background(Circle().fill(Color.red.opacity(0.1)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(SnappyButtonStyle())
                         .help("Xóa liên hệ")
                     }
                 }
@@ -388,7 +388,7 @@ struct ContactsView: View {
                     .foregroundStyle(.white)
                     .background(Capsule().fill(Color.green))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Gọi \(number)")
         }
     }

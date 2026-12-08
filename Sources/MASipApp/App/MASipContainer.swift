@@ -263,9 +263,29 @@ final class MASipContainer: ObservableObject {
 
     func toggleAutoAnswerForActiveAccount() async {
         guard let target = activeAccount else { return }
+        await updateActiveAccountAutoAnswer(
+            enabled: !target.autoAnswer,
+            delaySec: target.autoAnswerDelaySec,
+            headerOnly: target.autoAnswerHeaderOnly
+        )
+    }
+
+    func updateActiveAccountAutoAnswer(enabled: Bool, delaySec: Int, headerOnly: Bool) async {
+        guard let target = activeAccount else { return }
         var updated = target
-        updated.autoAnswer.toggle()
-        await saveAccount(updated, password: nil)
+        updated.autoAnswer = enabled
+        updated.autoAnswerDelaySec = max(0, delaySec)
+        updated.autoAnswerHeaderOnly = headerOnly
+
+        // Cập nhật lạc quan ngay trên @MainActor để nút AA và Settings phản hồi 0ms
+        accounts = upsertInMemory(updated, into: accounts)
+        callManager.updateAccountSettingsLocally(updated)
+
+        do {
+            try database?.upsertAccount(updated)
+        } catch {
+            statusBannerMessage = error.localizedDescription
+        }
     }
 
     func saveSettings(_ newSettings: AppSettings) async {

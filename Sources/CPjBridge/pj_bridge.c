@@ -648,16 +648,70 @@ int32_t pj_bridge_set_hold(int32_t call_id, bool on_hold) {
     if (!g_initialized || call_id < 0) {
         return -1;
     }
-    pj_status_t status;
-    if (on_hold) {
-        status = pjsua_call_set_hold((pjsua_call_id)call_id, NULL);
-    } else {
-        pjsua_call_setting opt;
-        pjsua_call_setting_default(&opt);
-        opt.flag = PJSUA_CALL_UNHOLD;
-        status = pjsua_call_reinvite2((pjsua_call_id)call_id, &opt, NULL);
+
+    pjsua_call_id cid = (pjsua_call_id)call_id;
+    if (!pjsua_call_is_active(cid)) {
+        return -1;
     }
-    return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
+
+    pjsua_call_info ci;
+    pj_status_t info_status = pjsua_call_get_info(cid, &ci);
+    if (info_status == PJ_SUCCESS) {
+        if (on_hold && ci.media_status == PJSUA_CALL_MEDIA_LOCAL_HOLD) {
+            if (ci.conf_slot != PJSUA_INVALID_ID) {
+                pjsua_conf_disconnect(0, ci.conf_slot);
+                pjsua_conf_disconnect(ci.conf_slot, 0);
+            }
+            return 0;
+        }
+        if (!on_hold && ci.media_status == PJSUA_CALL_MEDIA_ACTIVE) {
+            if (ci.conf_slot != PJSUA_INVALID_ID) {
+                pjsua_conf_connect(ci.conf_slot, 0);
+                if (call_id >= MASIP_MAX_CALLS || !g_call_muted[call_id]) {
+                    pjsua_conf_connect(0, ci.conf_slot);
+                }
+            }
+            return 0;
+        }
+    }
+
+    pj_status_t status = PJ_SUCCESS;
+    for (int attempt = 0; attempt < 4; ++attempt) {
+        if (on_hold) {
+            status = pjsua_call_set_hold(cid, NULL);
+        } else {
+            pjsua_call_setting opt;
+            pjsua_call_setting_default(&opt);
+            opt.aud_cnt = 1;
+            opt.vid_cnt = 0;
+            opt.flag = PJSUA_CALL_UNHOLD;
+            status = pjsua_call_reinvite2(cid, &opt, NULL);
+        }
+
+        if (status == PJ_SUCCESS) {
+            return 0;
+        }
+        if (status != PJ_EBUSY) {
+            break;
+        }
+        pj_thread_sleep(250);
+    }
+
+    /* Fallback Local Soft-Hold trên conference bridge nếu tổng đài Cloud VN từ chối hoặc bận giao dịch (PJ_EBUSY -70013) */
+    if (status == PJ_EBUSY && pjsua_call_get_info(cid, &ci) == PJ_SUCCESS && ci.conf_slot != PJSUA_INVALID_ID) {
+        if (on_hold) {
+            pjsua_conf_disconnect(0, ci.conf_slot);
+            pjsua_conf_disconnect(ci.conf_slot, 0);
+        } else {
+            pjsua_conf_connect(ci.conf_slot, 0);
+            if (call_id >= MASIP_MAX_CALLS || !g_call_muted[call_id]) {
+                pjsua_conf_connect(0, ci.conf_slot);
+            }
+        }
+        return 0;
+    }
+
+    return -(int32_t)status;
 }
 
 int32_t pj_bridge_set_mute(int32_t call_id, bool muted) {

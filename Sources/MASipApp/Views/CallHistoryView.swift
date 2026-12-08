@@ -183,7 +183,7 @@ struct CallHistoryView: View {
                             .font(.system(size: 9.5, weight: .bold))
                             .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SnappyButtonStyle())
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -254,7 +254,7 @@ struct CallHistoryView: View {
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SnappyButtonStyle())
                     .help("Xóa từ khóa")
                 }
             }
@@ -411,7 +411,7 @@ struct CallHistoryView: View {
                     .foregroundStyle(.white)
                     .background(Circle().fill(Color.green))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Gọi lại \(dialNumber)")
 
             Button {
@@ -423,7 +423,7 @@ struct CallHistoryView: View {
                     .foregroundStyle(.primary)
                     .background(Circle().fill(Color.primary.opacity(0.07)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Sửa ghi chú")
 
             Button {
@@ -435,7 +435,7 @@ struct CallHistoryView: View {
                     .foregroundStyle(copiedLogId == entry.id ? .green : .primary)
                     .background(Circle().fill(Color.primary.opacity(0.07)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Copy số")
 
             Button {
@@ -451,7 +451,7 @@ struct CallHistoryView: View {
                     .foregroundStyle(.red)
                     .background(Circle().fill(Color.red.opacity(0.1)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Xóa dòng lịch sử")
         }
     }
@@ -472,7 +472,7 @@ struct CallHistoryView: View {
                     .foregroundStyle(.white)
                     .background(Circle().fill(Color.accentColor))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help(isPlaying ? "Tạm dừng ghi âm" : "Nghe lại ghi âm")
 
             if isCurrent {
@@ -507,7 +507,7 @@ struct CallHistoryView: View {
                     .frame(width: 22, height: 22)
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.06)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
             .help("Mở trong Finder")
         }
         .padding(.horizontal, 7)

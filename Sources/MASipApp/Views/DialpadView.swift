@@ -130,24 +130,36 @@ struct DialpadView: View {
                     }
                 }
 
+            Button {
+                handleKeypadPress("+")
+            } label: {
+                Text("+")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24, height: 24)
+                    .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.06)))
+            }
+            .buttonStyle(SnappyButtonStyle())
+            .help("Chèn dấu +")
+
             if !container.dialInput.isEmpty {
-                LongPressActionView(
-                    onTap: {
-                        if !container.dialInput.isEmpty {
-                            container.dialInput.removeLast()
-                        }
-                    },
-                    onLongPress: {
-                        container.dialInput = ""
+                Button {
+                    if !container.dialInput.isEmpty {
+                        container.dialInput.removeLast()
                     }
-                ) { isPressed in
+                } label: {
                     Image(systemName: "delete.left.fill")
                         .font(.system(size: 15))
-                        .foregroundStyle(isPressed ? Color.primary : Color.secondary)
+                        .foregroundStyle(.secondary)
                         .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
                 }
-                .help("Bấm để xóa 1 ký tự • Giữ để xóa hết")
+                .buttonStyle(SnappyButtonStyle())
+                .contextMenu {
+                    Button("Xóa toàn bộ số") {
+                        container.dialInput = ""
+                    }
+                }
+                .help("Bấm để xóa 1 ký tự (chuột phải để xóa hết)")
                 .accessibilityLabel("Xóa số")
             }
         }
@@ -212,7 +224,7 @@ struct DialpadView: View {
                         .padding(.vertical, 6)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SnappyButtonStyle())
                 }
 
                 if index < matchingSuggestions.count - 1 {
@@ -246,14 +258,9 @@ struct DialpadView: View {
     }
 
     private func keypadButton(for item: KeypadItem) -> some View {
-        LongPressActionView(
-            onTap: {
-                handleKeypadPress(item.character)
-            },
-            onLongPress: item.primary == "0" ? {
-                handleKeypadPress("+")
-            } : nil
-        ) { isPressed in
+        Button {
+            handleKeypadPress(item.character)
+        } label: {
             VStack(spacing: 1) {
                 Text(item.primary)
                     .font(.system(size: 19, weight: .medium, design: .rounded))
@@ -274,14 +281,22 @@ struct DialpadView: View {
             .frame(height: container.callManager.activeCalls.isEmpty ? 48 : 42)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isPressed ? Color.accentColor.opacity(0.2) : Color(nsColor: .controlBackgroundColor))
+                    .fill(Color(nsColor: .controlBackgroundColor))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.09), lineWidth: 1)
             )
         }
-        .help(item.primary == "0" ? "Bấm 0 • Giữ để nhập +" : "Phím \(item.primary)")
+        .buttonStyle(SnappyButtonStyle())
+        .contextMenu {
+            if item.primary == "0" {
+                Button("Nhập +") {
+                    handleKeypadPress("+")
+                }
+            }
+        }
+        .help(item.primary == "0" ? "Bấm để nhập 0 (dùng nút + bên trên để nhập +)" : "Phím \(item.primary)")
         .accessibilityLabel(item.primary == "0" ? "0 hoặc cộng" : item.primary)
     }
 
@@ -312,7 +327,7 @@ struct DialpadView: View {
                     .fill(canPlaceCall ? Color.green : Color.green.opacity(0.4))
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SnappyButtonStyle())
         .disabled(!canPlaceCall)
         .help(hasCallableAccount ? "Thực hiện cuộc gọi (Enter)" : "Hãy bật hoặc chọn một tài khoản SIP trước khi gọi")
     }
@@ -346,54 +361,5 @@ struct DialpadView: View {
                 container.statusBannerMessage = error.localizedDescription
             }
         }
-    }
-}
-
-@MainActor
-private struct LongPressActionView<Content: View>: View {
-    let minimumDuration: TimeInterval = 0.45
-    let onTap: () -> Void
-    let onLongPress: (() -> Void)?
-    @ViewBuilder let content: (_ isPressed: Bool) -> Content
-
-    @State private var isPressed = false
-    @State private var longPressTriggered = false
-    @State private var holdTask: Task<Void, Never>?
-
-    var body: some View {
-        content(isPressed)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        if !isPressed {
-                            isPressed = true
-                            longPressTriggered = false
-                            if let onLongPress {
-                                holdTask?.cancel()
-                                holdTask = Task { @MainActor in
-                                    try? await Task.sleep(nanoseconds: UInt64(minimumDuration * 1_000_000_000))
-                                    guard !Task.isCancelled, isPressed else { return }
-                                    longPressTriggered = true
-                                    onLongPress()
-                                }
-                            }
-                        } else if abs(value.translation.width) > 36 || abs(value.translation.height) > 36 {
-                            holdTask?.cancel()
-                        }
-                    }
-                    .onEnded { value in
-                        holdTask?.cancel()
-                        let wasInside = abs(value.translation.width) <= 36 && abs(value.translation.height) <= 36
-                        let alreadyTriggeredLongPress = longPressTriggered
-                        isPressed = false
-                        longPressTriggered = false
-
-                        if wasInside && !alreadyTriggeredLongPress {
-                            onTap()
-                        }
-                    }
-            )
-            .accessibilityAddTraits(.isButton)
     }
 }

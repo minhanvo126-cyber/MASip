@@ -63,6 +63,7 @@ public final class CallManager: ObservableObject {
     private var lastStatusCodeByCallUUID: [UUID: Int32] = [:]
     private var pendingBlindTransferUUIDs: Set<UUID> = []
     private var pendingAttendedTransfers: [Int32: (customerUUID: UUID, colleagueUUID: UUID)] = [:]
+    private var inFlightHoldCallUUIDs: Set<UUID> = []
 
     public init(
         driver: SIPTransportDriver,
@@ -107,6 +108,10 @@ public final class CallManager: ObservableObject {
 
     public func resetMissedCallCount() {
         missedCallCount = 0
+    }
+
+    public func updateAccountSettingsLocally(_ account: SIPAccount) {
+        accountsById[account.id] = account
     }
 
     public func syncAccounts(_ accounts: [SIPAccount], passwords: [UUID: String]) async {
@@ -258,25 +263,41 @@ public final class CallManager: ObservableObject {
     }
 
     public func toggleHold(callUUID: UUID) async throws {
+        guard !inFlightHoldCallUUIDs.contains(callUUID) else { return }
         guard let index = activeCalls.firstIndex(where: { $0.uuid == callUUID }) else {
             throw CallManagerError.callNotFound(callUUID)
         }
 
         let currentState = activeCalls[index].state
+        let callId = activeCalls[index].callId
+
         switch currentState {
         case .confirmed:
-            try await driver.setHold(callId: activeCalls[index].callId, onHold: true)
-            if let idx = activeCalls.firstIndex(where: { $0.uuid == callUUID }) {
-                activeCalls[idx].state = .localHold
+            inFlightHoldCallUUIDs.insert(callUUID)
+            defer { inFlightHoldCallUUIDs.remove(callUUID) }
+            activeCalls[index].state = .localHold
+            do {
+                try await driver.setHold(callId: callId, onHold: true)
+            } catch {
+                if let idx = activeCalls.firstIndex(where: { $0.uuid == callUUID }),
+                   activeCalls[idx].state == .localHold {
+                    activeCalls[idx].state = .confirmed
+                }
+                throw error
             }
         case .localHold:
-            try await holdConfirmedCalls(except: callUUID)
-            guard let idx = activeCalls.firstIndex(where: { $0.uuid == callUUID }) else {
-                throw CallManagerError.callNotFound(callUUID)
-            }
-            try await driver.setHold(callId: activeCalls[idx].callId, onHold: false)
-            if let finalIdx = activeCalls.firstIndex(where: { $0.uuid == callUUID }) {
-                activeCalls[finalIdx].state = .confirmed
+            inFlightHoldCallUUIDs.insert(callUUID)
+            defer { inFlightHoldCallUUIDs.remove(callUUID) }
+            activeCalls[index].state = .confirmed
+            do {
+                try await holdConfirmedCalls(except: callUUID)
+                try await driver.setHold(callId: callId, onHold: false)
+            } catch {
+                if let idx = activeCalls.firstIndex(where: { $0.uuid == callUUID }),
+                   activeCalls[idx].state == .confirmed {
+                    activeCalls[idx].state = .localHold
+                }
+                throw error
             }
         default:
             throw CallManagerError.invalidCallState("Cuộc gọi hiện không ở trạng thái có thể giữ hoặc tiếp tục.")
@@ -288,10 +309,17 @@ public final class CallManager: ObservableObject {
             throw CallManagerError.callNotFound(callUUID)
         }
 
-        let nextMuted = !activeCalls[index].isMuted
-        try await driver.setMute(callId: activeCalls[index].callId, muted: nextMuted)
-        if let refreshedIndex = activeCalls.firstIndex(where: { $0.uuid == callUUID }) {
-            activeCalls[refreshedIndex].isMuted = nextMuted
+        let previousMuted = activeCalls[index].isMuted
+        let nextMuted = !previousMuted
+        let callId = activeCalls[index].callId
+        activeCalls[index].isMuted = nextMuted
+        do {
+            try await driver.setMute(callId: callId, muted: nextMuted)
+        } catch {
+            if let refreshedIndex = activeCalls.firstIndex(where: { $0.uuid == callUUID }) {
+                activeCalls[refreshedIndex].isMuted = previousMuted
+            }
+            throw error
         }
     }
 

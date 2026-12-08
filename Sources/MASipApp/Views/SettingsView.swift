@@ -39,6 +39,8 @@ struct SettingsView: View {
     @State private var editorRequest: AccountEditorRequest?
     @State private var isTestingRingtone = false
     @State private var feedbackMessage: (text: String, isError: Bool)?
+    @State private var newQueueId: String = ""
+    @State private var newQueueName: String = ""
 
     var body: some View {
         VStack(spacing: 8) {
@@ -112,7 +114,7 @@ struct SettingsView: View {
                         .foregroundStyle(.white)
                         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.accentColor))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SnappyButtonStyle())
 
                 Button {
                     let template = SIPAccount.cloudVNTemplate(
@@ -130,7 +132,83 @@ struct SettingsView: View {
                         .foregroundStyle(Color.accentColor)
                         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.accentColor.opacity(0.14)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SnappyButtonStyle())
+            }
+
+            if let activeAcc = container.activeAccount {
+                cardContainer {
+                    VStack(alignment: .leading, spacing: 7) {
+                        HStack {
+                            Label("Tự động bắt máy (Auto-Answer)", systemImage: "phone.arrow.down.left.fill")
+                                .font(.system(size: 12, weight: .semibold))
+                            Spacer()
+                            Text(activeAcc.name)
+                                .font(.system(size: 10.5))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+
+                        Toggle(
+                            "Bật Auto-Answer cho tài khoản đang chọn",
+                            isOn: Binding(
+                                get: { activeAcc.autoAnswer },
+                                set: { enabled in
+                                    Task { @MainActor in
+                                        await container.updateActiveAccountAutoAnswer(
+                                            enabled: enabled,
+                                            delaySec: activeAcc.autoAnswerDelaySec,
+                                            headerOnly: activeAcc.autoAnswerHeaderOnly
+                                        )
+                                    }
+                                }
+                            )
+                        )
+                        .font(.system(size: 11.5))
+
+                        if activeAcc.autoAnswer {
+                            HStack {
+                                Text("Độ trễ trước khi bắt máy:")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(.secondary)
+                                Spacer()
+                                Stepper(
+                                    "\(activeAcc.autoAnswerDelaySec) giây",
+                                    value: Binding(
+                                        get: { activeAcc.autoAnswerDelaySec },
+                                        set: { delay in
+                                            Task { @MainActor in
+                                                await container.updateActiveAccountAutoAnswer(
+                                                    enabled: activeAcc.autoAnswer,
+                                                    delaySec: delay,
+                                                    headerOnly: activeAcc.autoAnswerHeaderOnly
+                                                )
+                                            }
+                                        }
+                                    ),
+                                    in: 0...30
+                                )
+                                .font(.system(size: 11).monospacedDigit())
+                            }
+
+                            Toggle(
+                                "Chỉ bắt máy khi tổng đài gửi header Auto-Answer",
+                                isOn: Binding(
+                                    get: { activeAcc.autoAnswerHeaderOnly },
+                                    set: { headerOnly in
+                                        Task { @MainActor in
+                                            await container.updateActiveAccountAutoAnswer(
+                                                enabled: activeAcc.autoAnswer,
+                                                delaySec: activeAcc.autoAnswerDelaySec,
+                                                headerOnly: headerOnly
+                                            )
+                                        }
+                                    }
+                                )
+                            )
+                            .font(.system(size: 11))
+                        }
+                    }
+                }
             }
 
             if container.accounts.isEmpty {
@@ -612,6 +690,8 @@ struct SettingsView: View {
                 }
             }
 
+            systemQuickQueuesCard
+
             cardContainer {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Sao lưu & Khôi phục cấu hình", systemImage: "externaldrive.badge.icloud")
@@ -640,6 +720,68 @@ struct SettingsView: View {
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                     }
+                }
+            }
+        }
+    }
+
+    private var systemQuickQueuesCard: some View {
+        cardContainer {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Label("Queue chuyển nhanh (Blind Transfer)", systemImage: "arrow.uturn.right.circle")
+                        .font(.system(size: 12, weight: .semibold))
+                    Spacer()
+                    Button("Khôi phục mặc định") {
+                        var updated = container.settings
+                        updated.quickTransferQueues = QuickTransferQueue.defaultVXRQueues
+                        updateSettings(updated)
+                    }
+                    .controlSize(.mini)
+                }
+
+                ForEach(container.settings.quickTransferQueues) { queue in
+                    HStack(spacing: 6) {
+                        Text(queue.id)
+                            .font(.system(size: 11, weight: .bold).monospacedDigit())
+                            .foregroundStyle(Color.accentColor)
+                            .frame(width: 46, alignment: .leading)
+                        Text(queue.name)
+                            .font(.system(size: 11.5))
+                            .lineLimit(1)
+                        Spacer()
+                        Button {
+                            var updated = container.settings
+                            updated.quickTransferQueues.removeAll { $0.id == queue.id }
+                            updateSettings(updated)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.system(size: 10))
+                                .foregroundStyle(.red)
+                        }
+                        .buttonStyle(SnappyButtonStyle())
+                    }
+                }
+
+                HStack(spacing: 6) {
+                    TextField("ID (VD: 99001)", text: $newQueueId)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 88)
+                    TextField("Tên Queue", text: $newQueueName)
+                        .textFieldStyle(.roundedBorder)
+                    Button("Thêm") {
+                        let qid = DialPlan.normalize(input: newQueueId)
+                        let qname = newQueueName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !qid.isEmpty, !qname.isEmpty else { return }
+                        var updated = container.settings
+                        updated.quickTransferQueues.removeAll { $0.id == qid }
+                        updated.quickTransferQueues.append(QuickTransferQueue(id: qid, name: qname))
+                        updateSettings(updated)
+                        newQueueId = ""
+                        newQueueName = ""
+                    }
+                    .controlSize(.small)
+                    .disabled(DialPlan.normalize(input: newQueueId).isEmpty || newQueueName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }
@@ -685,7 +827,7 @@ struct SettingsView: View {
                     .font(.system(size: 9.5, weight: .bold))
                     .foregroundStyle(.secondary)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(SnappyButtonStyle())
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 6)

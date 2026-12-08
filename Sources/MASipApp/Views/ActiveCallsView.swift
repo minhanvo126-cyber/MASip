@@ -34,23 +34,21 @@ struct ActiveCallsView: View {
                                 .fill(Color.indigo)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(SnappyButtonStyle())
                 .padding(.horizontal, 10)
                 .padding(.top, 6)
             }
 
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                ScrollView(.vertical, showsIndicators: container.callManager.activeCalls.count > 1) {
-                    VStack(spacing: 6) {
-                        ForEach(container.callManager.activeCalls) { call in
-                            callLineCard(for: call, at: context.date)
-                        }
+            ScrollView(.vertical, showsIndicators: container.callManager.activeCalls.count > 1) {
+                VStack(spacing: 6) {
+                    ForEach(container.callManager.activeCalls) { call in
+                        callLineCard(for: call)
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
                 }
-                .frame(maxHeight: container.callManager.activeCalls.count > 1 ? 210 : 145)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
             }
+            .frame(maxHeight: container.callManager.activeCalls.count > 1 ? 210 : 145)
         }
         .sheet(item: $transferTargetCall) { call in
             TransferCallSheet(container: container, call: call)
@@ -59,7 +57,7 @@ struct ActiveCallsView: View {
 
     // MARK: - Call Line Card
 
-    private func callLineCard(for call: CallSession, at now: Date) -> some View {
+    private func callLineCard(for call: CallSession) -> some View {
         let statusInfo = callStatusPresentation(for: call)
         let isRecording = call.isRecording || container.recordingService.activeRecorderCallUUIDs.contains(call.uuid)
         let cleanedNumber = Self.cleanDisplayNumber(from: call.remoteURI)
@@ -105,9 +103,7 @@ struct ActiveCallsView: View {
 
                 Spacer(minLength: 4)
 
-                Text(formattedDuration(for: call, at: now))
-                    .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.secondary)
+                CallDurationText(connectTime: call.connectTime)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -147,7 +143,7 @@ struct ActiveCallsView: View {
                             .foregroundStyle(.white)
                             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.blue))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SnappyButtonStyle())
 
                     Button {
                         Task { @MainActor in
@@ -172,7 +168,7 @@ struct ActiveCallsView: View {
                             .foregroundStyle(.primary)
                             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.secondary.opacity(0.2)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(SnappyButtonStyle())
                 }
             }
 
@@ -258,7 +254,7 @@ struct ActiveCallsView: View {
 
             if !call.isConsultationCall && (call.state == .confirmed || call.state == .localHold || call.state == .remoteHold) {
                 lineButton(
-                    title: "Xfer",
+                    title: "Chuyển",
                     systemImage: "arrow.uturn.right",
                     tint: .primary,
                     background: Color.primary.opacity(0.08)
@@ -310,7 +306,7 @@ struct ActiveCallsView: View {
                     .fill(background)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SnappyButtonStyle())
     }
 
     // MARK: - Helpers
@@ -368,7 +364,31 @@ struct ActiveCallsView: View {
     }
 }
 
-// MARK: - Transfer Sheet
+private struct CallDurationText: View {
+    let connectTime: Date?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            Text(formatted(at: context.date))
+                .font(.system(size: 11.5, weight: .semibold).monospacedDigit())
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func formatted(at now: Date) -> String {
+        guard let connectTime else { return "00:00" }
+        let totalSeconds = max(0, Int(now.timeIntervalSince(connectTime)))
+        let hours = totalSeconds / 3600
+        let minutes = (totalSeconds % 3600) / 60
+        let seconds = totalSeconds % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
+        }
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+}
+
+// MARK: - Transfer Sheet (Blind Transfer + Quick Queues)
 
 @MainActor
 private struct TransferCallSheet: View {
@@ -379,6 +399,16 @@ private struct TransferCallSheet: View {
     @State private var targetInput: String = ""
     @State private var errorMessage: String?
     @State private var isSubmitting = false
+
+    private var filteredQueues: [QuickTransferQueue] {
+        let query = targetInput.trimmingCharacters(in: .whitespacesAndNewlines)
+        let queues = container.settings.quickTransferQueues
+        guard !query.isEmpty else { return queues }
+        return queues.filter {
+            $0.id.localizedCaseInsensitiveContains(query)
+                || $0.name.localizedCaseInsensitiveContains(query)
+        }
+    }
 
     private var filteredContacts: [ContactEntry] {
         let query = targetInput.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -392,7 +422,7 @@ private struct TransferCallSheet: View {
                 || entry.name.localizedCaseInsensitiveContains(query)
                 || entry.primaryNumber.localizedCaseInsensitiveContains(query) {
                 results.append(entry)
-                if results.count >= 8 {
+                if results.count >= 6 {
                     break
                 }
             }
@@ -405,10 +435,10 @@ private struct TransferCallSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 11) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Chuyển cuộc gọi")
+                    Text("Chuyển cuộc gọi (Blind)")
                         .font(.headline)
                     Text(call.remoteName ?? call.remoteURI)
                         .font(.caption)
@@ -424,13 +454,98 @@ private struct TransferCallSheet: View {
                 .keyboardShortcut(.cancelAction)
             }
 
-            TextField("Số máy nhánh hoặc SIP URI (VD: 105)", text: $targetInput)
-                .textFieldStyle(.roundedBorder)
+            HStack(spacing: 6) {
+                TextField("Nhập ID queue / máy nhánh tự do (VD: 105)", text: $targetInput)
+                    .textFieldStyle(.roundedBorder)
+                    .onSubmit {
+                        if canSubmit {
+                            performBlindTransfer(target: targetInput)
+                        }
+                    }
+
+                if !targetInput.isEmpty {
+                    Button {
+                        targetInput = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(SnappyButtonStyle())
+                }
+            }
 
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption)
                     .foregroundStyle(.red)
+            }
+
+            if !filteredQueues.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Chuyển nhanh Queue")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+
+                    ScrollView {
+                        VStack(spacing: 0) {
+                            ForEach(Array(filteredQueues.enumerated()), id: \.element.id) { idx, queue in
+                                HStack(spacing: 8) {
+                                    Button {
+                                        targetInput = queue.id
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Text(queue.id)
+                                                .font(.system(size: 11.5, weight: .bold).monospacedDigit())
+                                                .foregroundStyle(Color.accentColor)
+                                                .frame(width: 48, alignment: .leading)
+
+                                            Text(queue.name)
+                                                .font(.system(size: 12, weight: .medium))
+                                                .foregroundStyle(.primary)
+                                                .lineLimit(1)
+
+                                            Spacer(minLength: 4)
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(SnappyButtonStyle())
+
+                                    Button {
+                                        targetInput = queue.id
+                                        performBlindTransfer(target: queue.id)
+                                    } label: {
+                                        Text("Chuyển")
+                                            .font(.system(size: 10.5, weight: .semibold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .foregroundStyle(.white)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                                    .fill(Color.green)
+                                            )
+                                    }
+                                    .buttonStyle(SnappyButtonStyle())
+                                    .disabled(isSubmitting)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 5)
+
+                                if idx < filteredQueues.count - 1 {
+                                    Divider()
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 165)
+                    .background(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Color(nsColor: .controlBackgroundColor))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                    )
+                }
             }
 
             if !filteredContacts.isEmpty {
@@ -458,12 +573,12 @@ private struct TransferCallSheet: View {
                                     .padding(.vertical, 6)
                                     .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(SnappyButtonStyle())
                                 Divider()
                             }
                         }
                     }
-                    .frame(maxHeight: 150)
+                    .frame(maxHeight: 110)
                     .background(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .fill(Color(nsColor: .controlBackgroundColor))
@@ -471,60 +586,37 @@ private struct TransferCallSheet: View {
                 }
             }
 
-            HStack(spacing: 8) {
-                Button {
-                    performBlindTransfer()
-                } label: {
-                    Text("Chuyển ngay (Blind)")
+            Button {
+                performBlindTransfer(target: targetInput)
+            } label: {
+                HStack(spacing: 6) {
+                    if isSubmitting {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(.white)
+                    }
+                    Text(isSubmitting ? "Đang chuyển cuộc gọi..." : "Chuyển ngay (Blind Transfer)")
                         .font(.system(size: 12.5, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(!canSubmit)
-
-                Button {
-                    performAttendedTransfer()
-                } label: {
-                    Text("Hỏi trước (Attended)")
-                        .font(.system(size: 12.5, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 7)
-                }
-                .buttonStyle(.bordered)
-                .disabled(!canSubmit)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
             }
+            .buttonStyle(.borderedProminent)
+            .disabled(!canSubmit)
         }
         .padding(16)
-        .frame(width: 310)
+        .frame(width: 340)
     }
 
-    private func performBlindTransfer() {
-        guard canSubmit else { return }
+    private func performBlindTransfer(target: String) {
+        let trimmed = target.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !DialPlan.normalize(input: trimmed).isEmpty, !isSubmitting else { return }
         isSubmitting = true
         errorMessage = nil
         Task { @MainActor in
             defer { isSubmitting = false }
             do {
-                try await container.callManager.blindTransfer(callUUID: call.uuid, rawTarget: targetInput)
-                dismiss()
-            } catch {
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-
-    private func performAttendedTransfer() {
-        guard canSubmit else { return }
-        isSubmitting = true
-        errorMessage = nil
-        Task { @MainActor in
-            defer { isSubmitting = false }
-            do {
-                _ = try await container.callManager.startAttendedTransfer(
-                    customerCallUUID: call.uuid,
-                    rawColleagueTarget: targetInput
-                )
+                try await container.callManager.blindTransfer(callUUID: call.uuid, rawTarget: trimmed)
                 dismiss()
             } catch {
                 errorMessage = error.localizedDescription

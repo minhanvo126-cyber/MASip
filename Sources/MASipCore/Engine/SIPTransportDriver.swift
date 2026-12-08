@@ -35,6 +35,9 @@ public enum SIPTransportError: Error, LocalizedError, Equatable, Sendable {
         case .initializationFailed(let code):
             return "Không thể khởi tạo lõi SIP (mã lỗi \(code))."
         case .operationFailed(let operation, let code):
+            if code == -70013 {
+                return "Tổng đài đang bận xử lý giao dịch trước đó cho '\(operation)' (mã -70013). Vui lòng thử lại sau 1 giây."
+            }
             return "Thao tác SIP '\(operation)' thất bại (mã lỗi \(code))."
         case .invalidArgument(let message):
             return "Tham số không hợp lệ: \(message)"
