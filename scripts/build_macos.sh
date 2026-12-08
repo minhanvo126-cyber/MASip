@@ -238,6 +238,10 @@ chmod +x "$APP_BUNDLE/Contents/MacOS/MASip"
 cp "$ROOT_DIR/Resources/Info.plist" "$APP_BUNDLE/Contents/Info.plist"
 printf 'APPL????' > "$APP_BUNDLE/Contents/PkgInfo"
 
+if [[ -f "$ROOT_DIR/Resources/AppIcon-1024.png" && -x "$ROOT_DIR/scripts/generate_icns.sh" ]]; then
+    "$ROOT_DIR/scripts/generate_icns.sh" "$ROOT_DIR/Resources/AppIcon-1024.png" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
+fi
+
 if [[ -f "$ROOT_DIR/Resources/HUONG_DAN_CAI_DAT.txt" ]]; then
     cp "$ROOT_DIR/Resources/HUONG_DAN_CAI_DAT.txt" "$APP_BUNDLE/Contents/Resources/HUONG_DAN_CAI_DAT.txt"
 fi

@@ -120,6 +120,8 @@ jobs:
           chmod +x dist/MASip.app/Contents/MacOS/MASip
           cp Resources/Info.plist dist/MASip.app/Contents/Info.plist
           printf 'APPL????' > dist/MASip.app/Contents/PkgInfo
+          chmod +x scripts/generate_icns.sh
+          ./scripts/generate_icns.sh Resources/AppIcon-1024.png dist/MASip.app/Contents/Resources/AppIcon.icns
           cp Resources/HUONG_DAN_CAI_DAT.txt dist/MASip.app/Contents/Resources/HUONG_DAN_CAI_DAT.txt
           lipo -info dist/MASip.app/Contents/MacOS/MASip
 

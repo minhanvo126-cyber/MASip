@@ -8,6 +8,8 @@
 	<string>MASip</string>
 	<key>CFBundleExecutable</key>
 	<string>MASip</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.ma.masip</string>
 	<key>CFBundleInfoDictionaryVersion</key>

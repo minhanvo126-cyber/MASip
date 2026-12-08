@@ -10,19 +10,21 @@ chạy macOS 13 (Ventura) trở lên, không cần cài thêm Homebrew hay thư 
 - Kéo biểu tượng "MASip.app" thả vào thư mục "Applications" (Ứng dụng) ngay bên cạnh.
 - Sau khi copy xong, có thể bấm Eject ổ đĩa DMG ngoài màn hình Desktop.
 
-2. MỞ ỨNG DỤNG LẦN ĐẦU (VƯỢT GATEKEEPER macOS)
-----------------------------------------------
-Vì bản nội bộ chưa ký chứng chỉ Apple Developer ID trả phí, lần đầu mở máy Mac
-sẽ hỏi xác nhận an toàn. Hãy thực hiện 1 trong 2 cách sau:
+2. MỞ ỨNG DỤNG LẦN ĐẦU (XỬ LÝ HỘP THOẠI "MASip" Not Opened)
+----------------------------------------------------------
+Vì bản nội bộ chưa ký chứng chỉ Apple Developer ID trả phí, lần đầu mở trên
+macOS Sequoia (15+) sẽ hiện bảng cảnh báo "MASip" Not Opened (nút Done / Move to Trash).
+Chỉ cần làm đúng 1 lần theo 1 trong 2 cách sau:
 
   Cách 1 (Khuyên dùng - không cần gõ lệnh):
-    1) Mở Finder -> thư mục "Applications" (Ứng dụng).
-    2) GIỮ PHÍM CONTROL + BẤM CHUỘT (hoặc Chuột phải) vào "MASip" -> chọn "Open" (Mở).
-    3) Nếu macOS hiện hộp thoại cảnh báo -> bấm nút "Open" (Mở).
-    (Từ lần thứ 2 trở đi chỉ cần bấm mở bình thường).
+    1) Ở hộp thoại cảnh báo, bấm nút "Done" (KHÔNG bấm Move to Trash).
+    2) Mở "System Settings" (Cài đặt hệ thống) -> chọn "Privacy & Security".
+    3) Kéo xuống gần cuối mục Security -> bấm nút "Open Anyway" (Vẫn mở)
+       ở dòng báo "MASip was blocked to protect your Mac".
+    4) Nhập mật khẩu Mac hoặc Touch ID -> bấm "Open" (từ lần sau mở bình thường).
 
-  Cách 2 (Dành cho macOS Sequoia 15+ nếu không thấy nút Open):
-    1) Mở ứng dụng Terminal (Cmd + Space -> gõ Terminal -> Enter).
+  Cách 2 (Nhanh 1 lệnh trong Terminal):
+    1) Mở Terminal (Cmd + Space -> gõ Terminal -> Enter).
     2) Dán lệnh sau rồi nhấn Enter:
          xattr -cr /Applications/MASip.app
     3) Mở lại MASip trong thư mục Applications.
