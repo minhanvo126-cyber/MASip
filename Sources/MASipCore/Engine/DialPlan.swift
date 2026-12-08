@@ -43,7 +43,11 @@ public enum DialPlan {
         return String(String.UnicodeScalarView(allowed))
     }
 
-    public static func buildTargetURI(rawInput: String, account: SIPAccount) throws -> String {
+    public static func buildTargetURI(
+        rawInput: String,
+        account: SIPAccount,
+        applyDialPrefix: Bool = true
+    ) throws -> String {
         let normalized = normalize(input: rawInput)
         guard !normalized.isEmpty else {
             throw DialPlanError.emptyNumber
@@ -59,7 +63,7 @@ public enum DialPlan {
             return normalized
         }
 
-        let prefix = normalize(input: account.dialPrefix)
+        let prefix = applyDialPrefix ? normalize(input: account.dialPrefix) : ""
         let destination = prefix + normalized
         let domain = account.effectiveDomain
 

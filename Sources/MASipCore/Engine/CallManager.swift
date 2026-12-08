@@ -343,7 +343,7 @@ public final class CallManager: ObservableObject {
 
         switch account.transferMode {
         case .sipRefer:
-            let targetURI = try DialPlan.buildTargetURI(rawInput: rawTarget, account: account)
+            let targetURI = try DialPlan.buildTargetURI(rawInput: rawTarget, account: account, applyDialPrefix: false)
             pendingBlindTransferUUIDs.insert(callUUID)
             do {
                 try await driver.blindTransfer(callId: call.callId, targetURI: targetURI)
@@ -749,9 +749,13 @@ public final class CallManager: ObservableObject {
                 pendingBlindTransferUUIDs.remove(activeCalls[callIdx].uuid)
             }
             let trimmed = statusText.trimmingCharacters(in: .whitespacesAndNewlines)
-            lastCallErrorMessage = trimmed.isEmpty
-                ? "Chuyển cuộc gọi thất bại (SIP \(statusCode))."
-                : "Chuyển cuộc gọi thất bại (\(statusCode) \(trimmed))."
+            if statusCode == 603 {
+                lastCallErrorMessage = "Chuyển cuộc gọi bị tổng đài từ chối (603 Declined). Hãy kiểm tra chế độ Chuyển máy (SIP REFER / Mã DTMF) trong Cài đặt → Tài khoản."
+            } else {
+                lastCallErrorMessage = trimmed.isEmpty
+                    ? "Chuyển cuộc gọi thất bại (SIP \(statusCode))."
+                    : "Chuyển cuộc gọi thất bại (\(statusCode) \(trimmed))."
+            }
         }
     }
 

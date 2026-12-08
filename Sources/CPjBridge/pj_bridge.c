@@ -411,7 +411,10 @@ int32_t pj_bridge_init(const PjBridgeCallbacks *callbacks, const char *stun_serv
 
     pjsua_media_config media_cfg;
     pjsua_media_config_default(&media_cfg);
+    /* Dùng software AEC (Speex) để tránh Apple VoiceProcessingIO tự động làm nhỏ âm lượng toàn máy Mac */
     media_cfg.ec_tail_len = aec_enabled ? 200 : 0;
+    media_cfg.ec_options = PJMEDIA_ECHO_SPEEX;
+    media_cfg.snd_auto_close_time = 1;
     media_cfg.no_vad = PJ_FALSE;
 
     status = pjsua_init(&cfg, &log_cfg, &media_cfg);
@@ -901,7 +904,12 @@ int32_t pj_bridge_set_sound_devices(int32_t capture_dev, int32_t playback_dev) {
     if (!g_initialized) {
         return -1;
     }
-    pj_status_t status = pjsua_set_snd_dev((int)capture_dev, (int)playback_dev);
+    pjsua_snd_dev_param param;
+    pjsua_snd_dev_param_default(&param);
+    param.capture_dev = (int)capture_dev;
+    param.playback_dev = (int)playback_dev;
+    param.mode = (pjsua_call_get_count() == 0) ? PJSUA_SND_DEV_NO_IMMEDIATE_OPEN : 0;
+    pj_status_t status = pjsua_set_snd_dev2(&param);
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
@@ -941,7 +949,12 @@ int32_t pj_bridge_set_sound_devices_by_name(const char *capture_name, const char
         }
     }
 
-    status = pjsua_set_snd_dev(cap_dev, play_dev);
+    pjsua_snd_dev_param param;
+    pjsua_snd_dev_param_default(&param);
+    param.capture_dev = cap_dev;
+    param.playback_dev = play_dev;
+    param.mode = (pjsua_call_get_count() == 0) ? PJSUA_SND_DEV_NO_IMMEDIATE_OPEN : 0;
+    status = pjsua_set_snd_dev2(&param);
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
@@ -980,7 +993,7 @@ int32_t pj_bridge_set_aec_enabled(bool enabled) {
         return -1;
     }
     unsigned ec_tail = enabled ? 200 : 0;
-    pj_status_t status = pjsua_set_ec(ec_tail, 0);
+    pj_status_t status = pjsua_set_ec(ec_tail, PJMEDIA_ECHO_SPEEX);
     return (status == PJ_SUCCESS) ? 0 : -(int32_t)status;
 }
 
