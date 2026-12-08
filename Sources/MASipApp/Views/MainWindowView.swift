@@ -1,0 +1,390 @@
+import MASipCore
+import SwiftUI
+
+@MainActor
+struct MainWindowView: View {
+    @ObservedObject var container: MASipContainer
+    @State private var dismissedCallErrorMessage: String?
+
+    private var activeBannerMessage: String? {
+        if let trimmedBanner = container.statusBannerMessage?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !trimmedBanner.isEmpty {
+            return trimmedBanner
+        }
+        if let callError = container.callManager.lastCallErrorMessage?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !callError.isEmpty,
+           callError != dismissedCallErrorMessage {
+            return callError
+        }
+        return nil
+    }
+
+    private var shouldShowBottomSection: Bool {
+        !container.callManager.activeCalls.isEmpty || container.selectedTab == .dialpad
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+
+            if let bannerMessage = activeBannerMessage {
+                statusBanner(message: bannerMessage)
+            }
+
+            tabBar
+
+            Divider()
+
+            tabContent
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            if shouldShowBottomSection {
+                Divider()
+                bottomSection
+            }
+        }
+        .frame(minWidth: 330, idealWidth: 330, minHeight: 540, idealHeight: 540)
+        .background(Color(nsColor: .windowBackgroundColor))
+        .onChange(of: container.callManager.lastCallErrorMessage) { _ in
+            dismissedCallErrorMessage = nil
+        }
+    }
+
+    // MARK: - Top Bar
+
+    private var topBar: some View {
+        HStack(spacing: 6) {
+            accountMenu
+
+            Spacer(minLength: 4)
+
+            dndButton
+            alwaysOnTopButton
+            quickSettingsButton
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.65))
+    }
+
+    private var accountMenu: some View {
+        let current = container.activeAccount
+        let status = accountStatusPresentation(for: current)
+
+        return Menu {
+            if container.accounts.isEmpty {
+                Text("Chưa có tài khoản SIP nào")
+            } else {
+                ForEach(container.accounts) { account in
+                    let itemStatus = accountStatusPresentation(for: account)
+                    Button {
+                        Task { @MainActor in
+                            await container.selectDefaultAccount(id: account.id)
+                        }
+                    } label: {
+                        HStack {
+                            if account.id == current?.id {
+                                Image(systemName: "checkmark")
+                            }
+                            Text("\(account.name) (\(account.username)) — \(itemStatus.label)")
+                        }
+                    }
+                    .disabled(!account.isEnabled)
+                }
+            }
+
+            Divider()
+
+            Button {
+                container.selectedTab = .settings
+            } label: {
+                Label("Quản lý tài khoản...", systemImage: "person.crop.circle.badge.plus")
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(status.color)
+                    .frame(width: 8, height: 8)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(current?.name ?? "Chưa có tài khoản")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+
+                    Text(status.label)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(Color.primary.opacity(0.05))
+            )
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize(horizontal: false, vertical: true)
+        .help("Chọn nhanh tài khoản gọi ra")
+    }
+
+    private var dndButton: some View {
+        let isDND = container.callManager.isDNDEnabled
+        return Button {
+            container.toggleDND()
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: isDND ? "moon.fill" : "moon")
+                    .font(.system(size: 11, weight: .semibold))
+                Text("DND")
+                    .font(.system(size: 10.5, weight: .semibold))
+            }
+            .padding(.horizontal, 7)
+            .padding(.vertical, 5)
+            .foregroundStyle(isDND ? Color.white : Color.secondary)
+            .background(
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .fill(isDND ? Color.purple : Color.primary.opacity(0.06))
+            )
+        }
+        .buttonStyle(.plain)
+        .help("Không làm phiền (DND) — ⌘D")
+        .accessibilityLabel("Không làm phiền")
+    }
+
+    private var alwaysOnTopButton: some View {
+        let isPinned = container.settings.alwaysOnTop
+        return Button {
+            var updated = container.settings
+            updated.alwaysOnTop.toggle()
+            Task { @MainActor in
+                await container.saveSettings(updated)
+            }
+        } label: {
+            Image(systemName: isPinned ? "pin.fill" : "pin")
+                .font(.system(size: 11.5, weight: .semibold))
+                .frame(width: 26, height: 24)
+                .foregroundStyle(isPinned ? Color.accentColor : Color.secondary)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(isPinned ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06))
+                )
+        }
+        .buttonStyle(.plain)
+        .help(isPinned ? "Bỏ ghim luôn nổi trên cùng" : "Ghim luôn hiển thị trên cùng")
+        .accessibilityLabel("Always on Top")
+    }
+
+    private var quickSettingsButton: some View {
+        let isSelected = container.selectedTab == .settings
+        return Button {
+            container.selectedTab = .settings
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 12, weight: .medium))
+                .frame(width: 26, height: 24)
+                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(isSelected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06))
+                )
+        }
+        .buttonStyle(.plain)
+        .help("Mở nhanh Cài đặt — ⌘4")
+        .accessibilityLabel("Cài đặt")
+    }
+
+    // MARK: - Status Banner
+
+    private func statusBanner(message: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(.orange)
+
+            Text(message)
+                .font(.system(size: 11))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                if let trimmedBanner = container.statusBannerMessage?.trimmingCharacters(in: .whitespacesAndNewlines),
+                   !trimmedBanner.isEmpty {
+                    container.statusBannerMessage = nil
+                } else {
+                    dismissedCallErrorMessage = container.callManager.lastCallErrorMessage?.trimmingCharacters(in: .whitespacesAndNewlines)
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .padding(4)
+            }
+            .buttonStyle(.plain)
+            .help("Đóng thông báo")
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.orange.opacity(0.14))
+    }
+
+    // MARK: - Tab Bar
+
+    private var tabBar: some View {
+        HStack(spacing: 4) {
+            ForEach(AppTab.allCases, id: \.self) { tab in
+                tabButton(for: tab)
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.45))
+    }
+
+    private func tabButton(for tab: AppTab) -> some View {
+        let isSelected = container.selectedTab == tab
+        let missedCount = tab == .history ? container.callManager.missedCallCount : 0
+
+        return Button {
+            container.selectedTab = tab
+        } label: {
+            VStack(spacing: 3) {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: tab.systemImage)
+                        .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                        .frame(height: 16)
+
+                    if missedCount > 0 {
+                        Text(missedCount > 99 ? "99+" : "\(missedCount)")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.red))
+                            .offset(x: 11, y: -5)
+                    }
+                }
+
+                Text(tab.title)
+                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 5)
+            .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isSelected ? Color.accentColor.opacity(0.13) : Color.clear)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Tab Content
+
+    @ViewBuilder
+    private var tabContent: some View {
+        switch container.selectedTab {
+        case .dialpad:
+            DialpadView(container: container)
+        case .history:
+            CallHistoryView(container: container)
+        case .contacts:
+            ContactsView(container: container)
+        case .settings:
+            SettingsView(container: container)
+        }
+    }
+
+    // MARK: - Bottom Section
+
+    private var bottomSection: some View {
+        VStack(spacing: 0) {
+            if !container.callManager.activeCalls.isEmpty {
+                ActiveCallsView(container: container)
+                Divider()
+            }
+
+            audioSlidersBar
+        }
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.5))
+    }
+
+    private var audioSlidersBar: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 8) {
+                Image(systemName: container.micLevel <= 0.01 ? "mic.slash.fill" : "mic.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(container.micLevel <= 0.01 ? .red : .secondary)
+                    .frame(width: 14)
+
+                Slider(
+                    value: Binding(
+                        get: { Double(container.micLevel) },
+                        set: { container.applyMicGain(Float($0)) }
+                    ),
+                    in: 0.0...2.0
+                )
+                .controlSize(.mini)
+
+                Text("\(Int((container.micLevel * 100).rounded()))%")
+                    .font(.system(size: 10, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 34, alignment: .trailing)
+            }
+
+            HStack(spacing: 8) {
+                Image(systemName: container.speakerLevel <= 0.01 ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(container.speakerLevel <= 0.01 ? .red : .secondary)
+                    .frame(width: 14)
+
+                Slider(
+                    value: Binding(
+                        get: { Double(container.speakerLevel) },
+                        set: { container.applySpeakerGain(Float($0)) }
+                    ),
+                    in: 0.0...2.0
+                )
+                .controlSize(.mini)
+
+                Text("\(Int((container.speakerLevel * 100).rounded()))%")
+                    .font(.system(size: 10, weight: .medium).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: 34, alignment: .trailing)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    // MARK: - Helpers
+
+    private func accountStatusPresentation(for account: SIPAccount?) -> (color: Color, label: String) {
+        guard let account else {
+            return (.gray, "Chưa có tài khoản")
+        }
+        guard account.isEnabled else {
+            return (.gray, "Đã tắt")
+        }
+
+        let state = container.callManager.registrationStates[account.id] ?? .idle
+        switch state {
+        case .registered:
+            return (.green, "Online")
+        case .registering:
+            return (.yellow, "Registering")
+        case .failed:
+            return (.red, "Error")
+        case .idle:
+            return (.gray, "Chưa đăng ký")
+        }
+    }
+}

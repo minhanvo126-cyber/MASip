@@ -1,0 +1,1292 @@
+import AppKit
+import MASipCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+private enum SettingsSection: String, CaseIterable, Identifiable {
+    case accounts
+    case audio
+    case recording
+    case system
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .accounts:
+            return "Tài khoản"
+        case .audio:
+            return "Âm thanh"
+        case .recording:
+            return "Ghi âm"
+        case .system:
+            return "Hệ thống"
+        }
+    }
+}
+
+private struct AccountEditorRequest: Identifiable {
+    let id = UUID()
+    let account: SIPAccount
+    let isNew: Bool
+}
+
+@MainActor
+struct SettingsView: View {
+    @ObservedObject var container: MASipContainer
+
+    @State private var selectedSection: SettingsSection = .accounts
+    @State private var editorRequest: AccountEditorRequest?
+    @State private var isTestingRingtone = false
+    @State private var feedbackMessage: (text: String, isError: Bool)?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Picker("Mục cài đặt", selection: $selectedSection) {
+                ForEach(SettingsSection.allCases) { section in
+                    Text(section.title).tag(section)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 10)
+            .padding(.top, 8)
+
+            if let feedbackMessage {
+                feedbackBanner(text: feedbackMessage.text, isError: feedbackMessage.isError)
+            }
+
+            ScrollView(.vertical, showsIndicators: true) {
+                VStack(alignment: .leading, spacing: 10) {
+                    switch selectedSection {
+                    case .accounts:
+                        accountsSection
+                    case .audio:
+                        audioAndCodecSection
+                    case .recording:
+                        recordingSection
+                    case .system:
+                        systemAndBackupSection
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.bottom, 12)
+            }
+        }
+        .onDisappear {
+            stopRingtoneTestIfNeeded()
+        }
+        .onChange(of: selectedSection) { newValue in
+            if newValue != .audio {
+                stopRingtoneTestIfNeeded()
+            }
+        }
+        .sheet(item: $editorRequest) { request in
+            AccountEditorSheet(
+                container: container,
+                account: request.account,
+                isNew: request.isNew
+            )
+        }
+    }
+
+    // MARK: - Section 1: SIP Accounts
+
+    private var accountsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Button {
+                    let blank = SIPAccount(
+                        name: "Tài khoản mới",
+                        sipServer: "",
+                        username: "",
+                        isEnabled: true,
+                        isDefault: container.accounts.isEmpty
+                    )
+                    editorRequest = AccountEditorRequest(account: blank, isNew: true)
+                } label: {
+                    Label("Tạo mới", systemImage: "plus")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .foregroundStyle(.white)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.accentColor))
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    let template = SIPAccount.cloudVNTemplate(
+                        name: "Tổng đài Cloud VN",
+                        server: "",
+                        domain: "",
+                        username: ""
+                    )
+                    editorRequest = AccountEditorRequest(account: template, isNew: true)
+                } label: {
+                    Label("Mẫu Cloud VN", systemImage: "cloud.fill")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .foregroundStyle(Color.accentColor)
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.accentColor.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+            }
+
+            if container.accounts.isEmpty {
+                cardContainer {
+                    VStack(spacing: 6) {
+                        Image(systemName: "person.crop.circle.badge.plus")
+                            .font(.system(size: 24))
+                            .foregroundStyle(.secondary)
+                        Text("Chưa có tài khoản SIP nào")
+                            .font(.system(size: 12.5, weight: .semibold))
+                        Text("Bấm \"+ Mẫu Cloud VN\" để điền sẵn thông số tối ưu cho tổng đài Việt Nam (rport, Keep-Alive 20s, IP Rewrite).")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                }
+            } else {
+                ForEach(container.accounts) { account in
+                    accountCard(for: account)
+                }
+            }
+        }
+    }
+
+    private func accountCard(for account: SIPAccount) -> some View {
+        let status = registrationStatusPresentation(for: account)
+        let domainLabel = account.effectiveDomain.isEmpty ? account.sipServer : account.effectiveDomain
+
+        return cardContainer {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(status.color)
+                        .frame(width: 8, height: 8)
+
+                    Text(account.name)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .lineLimit(1)
+
+                    if account.isDefault {
+                        Text("Mặc định")
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.accentColor.opacity(0.16)))
+                            .foregroundStyle(Color.accentColor)
+                    }
+
+                    Spacer(minLength: 4)
+
+                    Text(account.transport.displayName)
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                        .foregroundStyle(.secondary)
+                }
+
+                Text("\(account.username)@\(domainLabel)")
+                    .font(.system(size: 11).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                HStack(spacing: 6) {
+                    Text(status.label)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(status.color)
+                        .lineLimit(1)
+
+                    Spacer()
+
+                    if account.isEnabled && !account.isDefault {
+                        Button("Đặt mặc định") {
+                            Task { @MainActor in
+                                await container.selectDefaultAccount(id: account.id)
+                            }
+                        }
+                        .font(.system(size: 10.5, weight: .medium))
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                    }
+
+                    Button("Sửa") {
+                        editorRequest = AccountEditorRequest(account: account, isNew: false)
+                    }
+                    .font(.system(size: 10.5, weight: .medium))
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+
+                    Button {
+                        Task { @MainActor in
+                            await container.deleteAccount(id: account.id)
+                        }
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.red)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                    .help("Xóa tài khoản")
+                }
+            }
+        }
+    }
+
+    // MARK: - Section 2: Audio & Codec
+
+    private var audioAndCodecSection: some View {
+        let orderedCodecs = container.settings.codecOrder.isEmpty
+            ? AppSettings.defaultCodecOrder
+            : container.settings.codecOrder
+
+        return VStack(alignment: .leading, spacing: 10) {
+            cardContainer {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Label("Thiết bị âm thanh", systemImage: "speaker.wave.2.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                        Spacer()
+                        Button {
+                            container.audioDeviceManager.refreshDevices()
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 11))
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Làm mới danh sách thiết bị âm thanh")
+                    }
+
+                    audioDevicePicker(
+                        title: "Microphone",
+                        devices: container.audioDeviceManager.inputDevices,
+                        selection: Binding(
+                            get: { container.settings.selectedInputDeviceUID },
+                            set: { newUID in
+                                var updated = container.settings
+                                updated.selectedInputDeviceUID = newUID
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+
+                    audioDevicePicker(
+                        title: "Loa thoại",
+                        devices: container.audioDeviceManager.outputDevices,
+                        selection: Binding(
+                            get: { container.settings.selectedOutputDeviceUID },
+                            set: { newUID in
+                                var updated = container.settings
+                                updated.selectedOutputDeviceUID = newUID
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+
+                    audioDevicePicker(
+                        title: "Thiết bị đổ chuông",
+                        devices: container.audioDeviceManager.outputDevices,
+                        selection: Binding(
+                            get: { container.settings.selectedRingDeviceUID },
+                            set: { newUID in
+                                var updated = container.settings
+                                updated.selectedRingDeviceUID = newUID
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+                }
+            }
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Nhạc chuông & Xử lý thoại", systemImage: "bell.badge.fill")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Nhạc chuông tùy chỉnh (.wav / .mp3 / .m4a)")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+
+                        Text(ringtoneDisplayName)
+                            .font(.system(size: 11.5, weight: .medium))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+
+                        HStack(spacing: 6) {
+                            Button("Chọn file...") {
+                                selectCustomRingtone()
+                            }
+                            .controlSize(.small)
+
+                            Button(isTestingRingtone ? "Dừng thử" : "Test chuông") {
+                                toggleRingtoneTest()
+                            }
+                            .controlSize(.small)
+
+                            if container.settings.customRingtonePath != nil {
+                                Button("Mặc định") {
+                                    stopRingtoneTestIfNeeded()
+                                    var updated = container.settings
+                                    updated.customRingtonePath = nil
+                                    updateSettings(updated)
+                                }
+                                .controlSize(.small)
+                            }
+                        }
+                    }
+
+                    Divider()
+
+                    Toggle(
+                        "Khử vọng âm thanh (AEC)",
+                        isOn: Binding(
+                            get: { container.settings.aecEnabled },
+                            set: { value in
+                                var updated = container.settings
+                                updated.aecEnabled = value
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+                    .font(.system(size: 12))
+
+                    Toggle(
+                        "Âm báo cuộc gọi chờ (Single Call Beep)",
+                        isOn: Binding(
+                            get: { container.settings.singleCallBeepEnabled },
+                            set: { value in
+                                var updated = container.settings
+                                updated.singleCallBeepEnabled = value
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+                    .font(.system(size: 12))
+                }
+            }
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 7) {
+                    Label("Thứ tự ưu tiên Codec", systemImage: "waveform")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    Text("Ưu tiên từ trên xuống dưới (PCMA/PCMU khuyến nghị cho Cloud VN).")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+
+                    ForEach(Array(orderedCodecs.enumerated()), id: \.element) { index, codec in
+                        codecRow(
+                            codec: codec,
+                            index: index,
+                            total: orderedCodecs.count,
+                            orderedCodecs: orderedCodecs
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private func audioDevicePicker(
+        title: String,
+        devices: [AudioDeviceInfo],
+        selection: Binding<String?>
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+
+            Picker(title, selection: selection) {
+                Text("Theo mặc định hệ thống").tag(String?.none)
+                ForEach(devices) { device in
+                    Text(device.name).tag(Optional(device.uid))
+                }
+                if let saved = selection.wrappedValue,
+                   !devices.contains(where: { $0.uid == saved }) {
+                    Text("Thiết bị đã ngắt kết nối").tag(Optional(saved))
+                }
+            }
+            .labelsHidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func codecRow(
+        codec: String,
+        index: Int,
+        total: Int,
+        orderedCodecs: [String]
+    ) -> some View {
+        let prefix = String(codec.split(separator: "/").first ?? Substring(codec))
+        let isEnabled = !container.settings.disabledCodecs.contains(codec)
+            && !container.settings.disabledCodecs.contains(prefix)
+
+        return HStack(spacing: 6) {
+            Toggle(
+                isOn: Binding(
+                    get: { isEnabled },
+                    set: { enabled in
+                        var updated = container.settings
+                        if updated.codecOrder.isEmpty {
+                            updated.codecOrder = orderedCodecs
+                        }
+                        if enabled {
+                            updated.disabledCodecs.remove(codec)
+                            updated.disabledCodecs.remove(prefix)
+                        } else {
+                            updated.disabledCodecs.insert(codec)
+                        }
+                        updateSettings(updated)
+                    }
+                )
+            ) {
+                Text(codec)
+                    .font(.system(size: 11.5, weight: .medium).monospaced())
+            }
+            .toggleStyle(.checkbox)
+
+            Spacer()
+
+            Button {
+                moveCodec(at: index, direction: -1, currentOrder: orderedCodecs)
+            } label: {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(width: 20, height: 20)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.mini)
+            .disabled(index == 0)
+            .help("Tăng ưu tiên")
+
+            Button {
+                moveCodec(at: index, direction: 1, currentOrder: orderedCodecs)
+            } label: {
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 10, weight: .semibold))
+                    .frame(width: 20, height: 20)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.mini)
+            .disabled(index >= total - 1)
+            .help("Giảm ưu tiên")
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color.primary.opacity(0.04))
+        )
+    }
+
+    // MARK: - Section 3: Recording
+
+    private var recordingSection: some View {
+        let currentDir = container.settings.recordingsDirectory.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? AppSettings.defaultRecordingsDirectory
+            : container.settings.recordingsDirectory
+
+        return VStack(alignment: .leading, spacing: 10) {
+            cardContainer {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Tùy chọn ghi âm cuộc gọi", systemImage: "record.circle")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    Toggle(
+                        "Tự động ghi âm mọi cuộc gọi",
+                        isOn: Binding(
+                            get: { container.settings.autoRecordEnabled },
+                            set: { value in
+                                var updated = container.settings
+                                updated.autoRecordEnabled = value
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+                    .font(.system(size: 12))
+
+                    Text("Mặc định TẮT. Nhân viên vẫn có thể bấm nút ● Rec trong cuộc gọi hoặc nhấn ⌘⇧R bất kỳ lúc nào.")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+
+                    Divider()
+
+                    Toggle(
+                        "Giữ lại file .WAV gốc sau khi nén .m4a",
+                        isOn: Binding(
+                            get: { container.settings.keepOriginalWav },
+                            set: { value in
+                                var updated = container.settings
+                                updated.keepOriginalWav = value
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+                    .font(.system(size: 12))
+                }
+            }
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Thư mục lưu file ghi âm", systemImage: "folder.fill")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    Text(currentDir)
+                        .font(.system(size: 10.5).monospaced())
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .padding(6)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(Color.primary.opacity(0.04))
+                        )
+
+                    HStack(spacing: 6) {
+                        Button("Chọn thư mục...") {
+                            chooseRecordingsDirectory()
+                        }
+                        .controlSize(.small)
+
+                        Button("Mở thư mục") {
+                            container.openRecordingsFolder()
+                        }
+                        .controlSize(.small)
+
+                        if currentDir != AppSettings.defaultRecordingsDirectory {
+                            Button("Mặc định") {
+                                var updated = container.settings
+                                updated.recordingsDirectory = AppSettings.defaultRecordingsDirectory
+                                updateSettings(updated)
+                            }
+                            .controlSize(.small)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Section 4: System & Backup
+
+    private var systemAndBackupSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            cardContainer {
+                VStack(alignment: .leading, spacing: 7) {
+                    Label("Ứng dụng gọi mặc định (tel: / sip:)", systemImage: "phone.connection.fill")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    Text("Để bấm số trực tiếp từ Chrome, Safari hoặc CRM mở bằng MASip:")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("1. Mở ứng dụng FaceTime trên macOS.")
+                        Text("2. Chọn FaceTime → Cài đặt (Settings) trên thanh menu.")
+                        Text("3. Ở mục \"Mặc định cho cuộc gọi\" (Default for calls), chọn MASip.")
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(.primary)
+
+                    Toggle(
+                        "Luôn giữ cửa sổ nổi trên cùng (Always on Top)",
+                        isOn: Binding(
+                            get: { container.settings.alwaysOnTop },
+                            set: { value in
+                                var updated = container.settings
+                                updated.alwaysOnTop = value
+                                updateSettings(updated)
+                            }
+                        )
+                    )
+                    .font(.system(size: 11.5))
+                    .padding(.top, 2)
+                }
+            }
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Sao lưu & Khôi phục cấu hình", systemImage: "externaldrive.badge.icloud")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    Text("Lưu ý bảo mật: Tệp JSON xuất ra chỉ chứa thông số tài khoản SIP và cài đặt hệ thống, tuyệt đối KHÔNG bao gồm mật khẩu Keychain.")
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+
+                    HStack(spacing: 8) {
+                        Button {
+                            exportBackupJSON()
+                        } label: {
+                            Label("Export JSON", systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+
+                        Button {
+                            importBackupJSON()
+                        } label: {
+                            Label("Import JSON", systemImage: "square.and.arrow.down")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    private var ringtoneDisplayName: String {
+        guard let raw = container.settings.customRingtonePath?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else {
+            return "Nhạc chuông mặc định của MASip"
+        }
+        return URL(fileURLWithPath: raw).lastPathComponent
+    }
+
+    private func cardContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+            )
+    }
+
+    private func feedbackBanner(text: String, isError: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(isError ? .orange : .green)
+            Text(text)
+                .font(.system(size: 11))
+                .lineLimit(2)
+            Spacer()
+            Button {
+                feedbackMessage = nil
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
+        .background((isError ? Color.orange : Color.green).opacity(0.14))
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .padding(.horizontal, 10)
+    }
+
+    private func registrationStatusPresentation(for account: SIPAccount) -> (color: Color, label: String) {
+        guard account.isEnabled else {
+            return (.gray, "Đã tắt")
+        }
+        let state = container.callManager.registrationStates[account.id] ?? .idle
+        switch state {
+        case .idle:
+            return (.gray, state.displayText)
+        case .registering:
+            return (.yellow, state.displayText)
+        case .registered:
+            return (.green, state.displayText)
+        case .failed:
+            return (.red, state.displayText)
+        }
+    }
+
+    private func updateSettings(_ newSettings: AppSettings) {
+        Task { @MainActor in
+            await container.saveSettings(newSettings)
+        }
+    }
+
+    private func moveCodec(at index: Int, direction: Int, currentOrder: [String]) {
+        let targetIndex = index + direction
+        guard currentOrder.indices.contains(index),
+              currentOrder.indices.contains(targetIndex) else {
+            return
+        }
+        var reordered = currentOrder
+        reordered.swapAt(index, targetIndex)
+        var updated = container.settings
+        updated.codecOrder = reordered
+        updateSettings(updated)
+    }
+
+    private func selectCustomRingtone() {
+        let panel = NSOpenPanel()
+        panel.title = "Chọn file nhạc chuông"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+
+        var types: [UTType] = [.wav, .mp3, .mpeg4Audio, .audio]
+        if let m4aType = UTType(filenameExtension: "m4a") {
+            types.append(m4aType)
+        }
+        panel.allowedContentTypes = types
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+
+        stopRingtoneTestIfNeeded()
+        var updated = container.settings
+        updated.customRingtonePath = url.path
+        updateSettings(updated)
+    }
+
+    private func toggleRingtoneTest() {
+        if isTestingRingtone {
+            stopRingtoneTestIfNeeded()
+            return
+        }
+
+        let soundURL: URL?
+        if let path = container.settings.customRingtonePath?.trimmingCharacters(in: .whitespacesAndNewlines),
+           !path.isEmpty {
+            soundURL = URL(fileURLWithPath: path)
+        } else {
+            soundURL = nil
+        }
+        container.audioDeviceManager.startRinging(customSoundURL: soundURL)
+        isTestingRingtone = true
+    }
+
+    private func stopRingtoneTestIfNeeded() {
+        if isTestingRingtone {
+            container.audioDeviceManager.stopRinging()
+            isTestingRingtone = false
+        }
+    }
+
+    private func chooseRecordingsDirectory() {
+        let panel = NSOpenPanel()
+        panel.title = "Chọn thư mục lưu file ghi âm"
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+
+        let currentPath = container.settings.recordingsDirectory.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !currentPath.isEmpty {
+            panel.directoryURL = URL(fileURLWithPath: currentPath, isDirectory: true)
+        }
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+
+        var updated = container.settings
+        updated.recordingsDirectory = url.path
+        updateSettings(updated)
+    }
+
+    private func exportBackupJSON() {
+        let panel = NSSavePanel()
+        panel.title = "Export cấu hình MASip (JSON)"
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "MASip-Config-Backup.json"
+        panel.canCreateDirectories = true
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+
+        do {
+            let data = try container.exportBackupJSON()
+            try data.write(to: url, options: .atomic)
+            feedbackMessage = ("Đã xuất cấu hình JSON thành công (không bao gồm mật khẩu).", false)
+        } catch {
+            feedbackMessage = (error.localizedDescription, true)
+        }
+    }
+
+    private func importBackupJSON() {
+        let panel = NSOpenPanel()
+        panel.title = "Import cấu hình MASip (JSON)"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.json]
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+
+        Task { @MainActor in
+            do {
+                let data = try Data(contentsOf: url)
+                try await container.importBackupJSON(data)
+                feedbackMessage = ("Đã khôi phục cấu hình JSON. Vui lòng nhập lại mật khẩu cho các tài khoản mới nếu cần.", false)
+            } catch {
+                feedbackMessage = (error.localizedDescription, true)
+            }
+        }
+    }
+}
+
+// MARK: - Account Editor Sheet
+
+@MainActor
+private struct AccountEditorSheet: View {
+    @ObservedObject var container: MASipContainer
+    let isNew: Bool
+
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var accountId: UUID
+    @State private var name: String
+    @State private var sipServer: String
+    @State private var outboundProxy: String
+    @State private var domain: String
+    @State private var username: String
+    @State private var authLogin: String
+    @State private var password: String
+    @State private var showPassword = false
+    @State private var displayName: String
+
+    @State private var transport: SIPTransportType
+    @State private var srtpMode: SRTPMode
+    @State private var dtmfMode: DTMFMode
+    @State private var useDTMFTransfer: Bool
+    @State private var transferDTMFCode: String
+
+    @State private var stunServer: String
+    @State private var iceEnabled: Bool
+    @State private var keepAliveIntervalSec: Int
+    @State private var registerRefreshSec: Int
+    @State private var allowIPRewrite: Bool
+    @State private var useRport: Bool
+    @State private var dialPrefix: String
+
+    @State private var autoAnswer: Bool
+    @State private var autoAnswerDelaySec: Int
+    @State private var autoAnswerHeaderOnly: Bool
+
+    @State private var allowSelfSignedTLS: Bool
+    @State private var clientCertPath: String
+
+    @State private var isEnabled: Bool
+    @State private var isDefault: Bool
+
+    @State private var isSaving = false
+    @State private var validationError: String?
+
+    init(container: MASipContainer, account: SIPAccount, isNew: Bool) {
+        self.container = container
+        self.isNew = isNew
+        self._accountId = State(initialValue: account.id)
+        self._name = State(initialValue: account.name)
+        self._sipServer = State(initialValue: account.sipServer)
+        self._outboundProxy = State(initialValue: account.outboundProxy)
+        self._domain = State(initialValue: account.domain)
+        self._username = State(initialValue: account.username)
+        self._authLogin = State(initialValue: account.authLogin)
+
+        let existingPassword = isNew ? "" : ((try? container.keychain.loadPassword(forAccountId: account.id)) ?? "")
+        self._password = State(initialValue: existingPassword)
+        self._displayName = State(initialValue: account.displayName)
+
+        self._transport = State(initialValue: account.transport)
+        self._srtpMode = State(initialValue: account.srtpMode)
+        self._dtmfMode = State(initialValue: account.dtmfMode)
+
+        switch account.transferMode {
+        case .sipRefer:
+            self._useDTMFTransfer = State(initialValue: false)
+            self._transferDTMFCode = State(initialValue: "*2")
+        case .dtmfCode(let code):
+            self._useDTMFTransfer = State(initialValue: true)
+            self._transferDTMFCode = State(initialValue: code.isEmpty ? "*2" : code)
+        }
+
+        self._stunServer = State(initialValue: account.stunServer)
+        self._iceEnabled = State(initialValue: account.iceEnabled)
+        self._keepAliveIntervalSec = State(initialValue: account.keepAliveIntervalSec)
+        self._registerRefreshSec = State(initialValue: account.registerRefreshSec)
+        self._allowIPRewrite = State(initialValue: account.allowIPRewrite)
+        self._useRport = State(initialValue: account.useRport)
+        self._dialPrefix = State(initialValue: account.dialPrefix)
+
+        self._autoAnswer = State(initialValue: account.autoAnswer)
+        self._autoAnswerDelaySec = State(initialValue: account.autoAnswerDelaySec)
+        self._autoAnswerHeaderOnly = State(initialValue: account.autoAnswerHeaderOnly)
+
+        self._allowSelfSignedTLS = State(initialValue: account.allowSelfSignedTLS)
+        self._clientCertPath = State(initialValue: account.clientCertPath ?? "")
+
+        self._isEnabled = State(initialValue: account.isEnabled)
+        self._isDefault = State(initialValue: account.isDefault)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(isNew ? "Thêm tài khoản SIP" : "Cấu hình tài khoản SIP")
+                    .font(.headline)
+                Spacer()
+                Button("Đóng") {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+
+            Divider()
+
+            ScrollView(.vertical, showsIndicators: true) {
+                VStack(alignment: .leading, spacing: 12) {
+                    formSection("Thông tin kết nối cơ bản") {
+                        textInputRow("Tên tài khoản *", placeholder: "VD: Tổng đài CSKH", text: $name)
+                        textInputRow("SIP Server *", placeholder: "pbx.congty.vn hoặc ip:5060", text: $sipServer)
+                        textInputRow("Outbound Proxy", placeholder: "Để trống nếu không dùng", text: $outboundProxy)
+                        textInputRow("Domain / Realm", placeholder: "Để trống sẽ tự lấy theo SIP Server", text: $domain)
+                        textInputRow("Username / Extension *", placeholder: "VD: 101", text: $username)
+                        textInputRow("Auth Login", placeholder: "Để trống nếu trùng Username", text: $authLogin)
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Mật khẩu SIP (lưu Keychain)")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                            HStack(spacing: 6) {
+                                Group {
+                                    if showPassword {
+                                        TextField("Nhập mật khẩu SIP", text: $password)
+                                    } else {
+                                        SecureField("Nhập mật khẩu SIP", text: $password)
+                                    }
+                                }
+                                .textFieldStyle(.roundedBorder)
+
+                                Button {
+                                    showPassword.toggle()
+                                } label: {
+                                    Image(systemName: showPassword ? "eye.slash" : "eye")
+                                        .font(.system(size: 12))
+                                }
+                                .buttonStyle(.bordered)
+                                .help(showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu")
+                            }
+                        }
+
+                        textInputRow("Tên hiển thị (Caller ID)", placeholder: "VD: CSKH Hà Nội", text: $displayName)
+                    }
+
+                    formSection("Giao thức & Chuyển cuộc gọi") {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Transport")
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                Picker("Transport", selection: $transport) {
+                                    ForEach(SIPTransportType.allCases) { item in
+                                        Text(item.displayName).tag(item)
+                                    }
+                                }
+                                .labelsHidden()
+                            }
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Mã hóa SRTP")
+                                    .font(.caption.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                Picker("SRTP", selection: $srtpMode) {
+                                    ForEach(SRTPMode.allCases) { item in
+                                        Text(item.displayName).tag(item)
+                                    }
+                                }
+                                .labelsHidden()
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Chế độ DTMF")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                            Picker("DTMF", selection: $dtmfMode) {
+                                ForEach(DTMFMode.allCases) { item in
+                                    Text(item.displayName).tag(item)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                        }
+
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("Chế độ chuyển cuộc gọi (Transfer Mode)")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                            Picker("Transfer Mode", selection: $useDTMFTransfer) {
+                                Text("SIP REFER (Chuẩn)").tag(false)
+                                Text("Mã DTMF (*2 / ##)").tag(true)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+
+                            if useDTMFTransfer {
+                                textInputRow("Mã DTMF chuyển máy", placeholder: "VD: *2 hoặc ##", text: $transferDTMFCode)
+                            }
+                        }
+                    }
+
+                    formSection("NAT, Keep-Alive & Quay số (Cloud VN)") {
+                        textInputRow("STUN Server", placeholder: "VD: stun.l.google.com:19302", text: $stunServer)
+
+                        HStack(spacing: 12) {
+                            numberStepperRow("Keep-Alive (giây)", value: $keepAliveIntervalSec, range: 0...300, step: 5)
+                            numberStepperRow("Register Refresh (giây)", value: $registerRefreshSec, range: 30...3600, step: 30)
+                        }
+
+                        textInputRow("Tiền tố quay số (Dial Prefix)", placeholder: "VD: 9 (tự thêm trước số quay)", text: $dialPrefix)
+
+                        Toggle("Bật ICE", isOn: $iceEnabled)
+                            .font(.system(size: 12))
+                        Toggle("Allow IP Rewrite (Xử lý NAT tổng đài Cloud)", isOn: $allowIPRewrite)
+                            .font(.system(size: 12))
+                        Toggle("Dùng rport (RFC 3581)", isOn: $useRport)
+                            .font(.system(size: 12))
+                    }
+
+                    formSection("Tự động trả lời (Auto-Answer)") {
+                        Toggle("Bật tự động trả lời cuộc gọi đến", isOn: $autoAnswer)
+                            .font(.system(size: 12))
+
+                        if autoAnswer {
+                            numberStepperRow("Độ trễ trước khi bắt máy (giây)", value: $autoAnswerDelaySec, range: 0...30, step: 1)
+                            Toggle("Chỉ tự động bắt máy khi có header Call-Info / Auto-Answer", isOn: $autoAnswerHeaderOnly)
+                                .font(.system(size: 12))
+                        }
+                    }
+
+                    formSection("Bảo mật TLS / mTLS") {
+                        Toggle("Cho phép chứng chỉ TLS tự ký (Self-signed)", isOn: $allowSelfSignedTLS)
+                            .font(.system(size: 12))
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Chứng chỉ Client mTLS (.p12 / .pem)")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+
+                            Text(clientCertPath.isEmpty ? "Chưa chọn chứng chỉ" : clientCertPath)
+                                .font(.system(size: 10.5).monospaced())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
+
+                            HStack(spacing: 6) {
+                                Button("Chọn chứng chỉ...") {
+                                    chooseClientCertificate()
+                                }
+                                .controlSize(.small)
+
+                                if !clientCertPath.isEmpty {
+                                    Button("Xóa") {
+                                        clientCertPath = ""
+                                    }
+                                    .controlSize(.small)
+                                }
+                            }
+                        }
+                    }
+
+                    formSection("Trạng thái tài khoản") {
+                        Toggle("Kích hoạt tài khoản này", isOn: $isEnabled)
+                            .font(.system(size: 12))
+                        Toggle("Đặt làm tài khoản gọi mặc định", isOn: $isDefault)
+                            .font(.system(size: 12))
+                    }
+
+                    if let validationError {
+                        Text(validationError)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                }
+                .padding(16)
+            }
+
+            Divider()
+
+            HStack {
+                Spacer()
+                Button("Hủy") {
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+
+                Button {
+                    saveAccount()
+                } label: {
+                    if isSaving {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Text("Lưu tài khoản")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(isSaving)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+        .frame(width: 430, height: 540)
+    }
+
+    private func formSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.primary)
+
+            VStack(alignment: .leading, spacing: 7) {
+                content()
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color(nsColor: .controlBackgroundColor))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+            )
+        }
+    }
+
+    private func textInputRow(_ title: String, placeholder: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+            TextField(placeholder, text: text)
+                .textFieldStyle(.roundedBorder)
+        }
+    }
+
+    private func numberStepperRow(
+        _ title: String,
+        value: Binding<Int>,
+        range: ClosedRange<Int>,
+        step: Int
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                TextField("", value: value, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 72)
+                Stepper("", value: value, in: range, step: step)
+                    .labelsHidden()
+            }
+        }
+    }
+
+    private func chooseClientCertificate() {
+        let panel = NSOpenPanel()
+        panel.title = "Chọn chứng chỉ Client (.p12 / .pem)"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+
+        var types: [UTType] = [.x509Certificate]
+        if let p12 = UTType(filenameExtension: "p12") {
+            types.append(p12)
+        }
+        if let pem = UTType(filenameExtension: "pem") {
+            types.append(pem)
+        }
+        panel.allowedContentTypes = types
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        clientCertPath = url.path
+    }
+
+    private func saveAccount() {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedServer = sipServer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmedName.isEmpty else {
+            validationError = "Vui lòng nhập tên tài khoản."
+            return
+        }
+        guard !trimmedServer.isEmpty else {
+            validationError = "Vui lòng nhập địa chỉ SIP Server."
+            return
+        }
+        guard !trimmedUsername.isEmpty else {
+            validationError = "Vui lòng nhập Username / Số máy nhánh."
+            return
+        }
+
+        let trimmedDTMF = transferDTMFCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        let resolvedTransferMode: TransferMode = useDTMFTransfer
+            ? .dtmfCode(trimmedDTMF.isEmpty ? "*2" : trimmedDTMF)
+            : .sipRefer
+
+        let trimmedCert = clientCertPath.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let updatedAccount = SIPAccount(
+            id: accountId,
+            name: trimmedName,
+            sipServer: trimmedServer,
+            outboundProxy: outboundProxy.trimmingCharacters(in: .whitespacesAndNewlines),
+            domain: domain.trimmingCharacters(in: .whitespacesAndNewlines),
+            username: trimmedUsername,
+            authLogin: authLogin.trimmingCharacters(in: .whitespacesAndNewlines),
+            displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
+            transport: transport,
+            srtpMode: srtpMode,
+            dtmfMode: dtmfMode,
+            transferMode: resolvedTransferMode,
+            stunServer: stunServer.trimmingCharacters(in: .whitespacesAndNewlines),
+            iceEnabled: iceEnabled,
+            keepAliveIntervalSec: max(0, keepAliveIntervalSec),
+            registerRefreshSec: max(15, registerRefreshSec),
+            allowIPRewrite: allowIPRewrite,
+            useRport: useRport,
+            dialPrefix: dialPrefix.trimmingCharacters(in: .whitespacesAndNewlines),
+            autoAnswer: autoAnswer,
+            autoAnswerDelaySec: max(0, autoAnswerDelaySec),
+            autoAnswerHeaderOnly: autoAnswerHeaderOnly,
+            allowSelfSignedTLS: allowSelfSignedTLS,
+            clientCertPath: trimmedCert.isEmpty ? nil : trimmedCert,
+            isEnabled: isEnabled,
+            isDefault: isDefault
+        )
+
+        validationError = nil
+        isSaving = true
+        Task { @MainActor in
+            defer { isSaving = false }
+            await container.saveAccount(updatedAccount, password: password)
+            dismiss()
+        }
+    }
+}

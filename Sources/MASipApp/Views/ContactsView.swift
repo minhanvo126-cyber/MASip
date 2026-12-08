@@ -1,0 +1,585 @@
+import AppKit
+import MASipCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+@MainActor
+struct ContactsView: View {
+    @ObservedObject var container: MASipContainer
+
+    @State private var searchQuery = ""
+    @State private var isCreatingNewContact = false
+    @State private var editingContact: ContactEntry?
+    @State private var isImportingSystemContacts = false
+    @State private var showSystemContacts = true
+    @State private var feedbackMessage: (text: String, isError: Bool)?
+
+    private var filteredSystemContacts: [ContactEntry] {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else {
+            return container.systemContacts
+        }
+        return container.systemContacts.filter { entry in
+            entry.name.localizedCaseInsensitiveContains(query)
+                || entry.primaryNumber.localizedCaseInsensitiveContains(query)
+                || (entry.secondaryNumber?.localizedCaseInsensitiveContains(query) ?? false)
+                || (entry.company?.localizedCaseInsensitiveContains(query) ?? false)
+                || (entry.notes?.localizedCaseInsensitiveContains(query) ?? false)
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            headerControls
+
+            if let feedbackMessage {
+                feedbackBanner(text: feedbackMessage.text, isError: feedbackMessage.isError)
+            }
+
+            if container.contacts.isEmpty && filteredSystemContacts.isEmpty {
+                emptyStateView
+            } else {
+                ScrollView(.vertical, showsIndicators: true) {
+                    LazyVStack(alignment: .leading, spacing: 7) {
+                        if !container.contacts.isEmpty {
+                            sectionHeader(
+                                title: "Danh bạ nội bộ",
+                                count: container.contacts.count,
+                                systemImage: "person.2.fill"
+                            )
+
+                            ForEach(container.contacts) { contact in
+                                contactCard(for: contact)
+                            }
+                        }
+
+                        if !container.systemContacts.isEmpty {
+                            HStack(spacing: 6) {
+                                sectionHeader(
+                                    title: "Danh bạ macOS",
+                                    count: filteredSystemContacts.count,
+                                    systemImage: "person.crop.circle"
+                                )
+
+                                Spacer()
+
+                                Button {
+                                    showSystemContacts.toggle()
+                                } label: {
+                                    Text(showSystemContacts ? "Ẩn" : "Hiện")
+                                        .font(.system(size: 10.5, weight: .medium))
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(.top, container.contacts.isEmpty ? 0 : 6)
+
+                            if showSystemContacts {
+                                ForEach(filteredSystemContacts) { contact in
+                                    contactCard(for: contact)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 10)
+                }
+            }
+        }
+        .padding(.top, 8)
+        .onAppear {
+            container.reloadContacts(query: searchQuery)
+        }
+        .onChange(of: searchQuery) { newValue in
+            container.reloadContacts(query: newValue)
+        }
+        .sheet(isPresented: $isCreatingNewContact) {
+            ContactEditorSheet(contact: nil) { newContact in
+                container.saveContact(newContact)
+                container.reloadContacts(query: searchQuery)
+            }
+        }
+        .sheet(item: $editingContact) { contact in
+            ContactEditorSheet(contact: contact) { updated in
+                container.saveContact(updated)
+                container.reloadContacts(query: searchQuery)
+            }
+        }
+    }
+
+    // MARK: - Header Controls
+
+    private var headerControls: some View {
+        VStack(spacing: 7) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+
+                TextField("Tìm theo tên, số ĐT, công ty...", text: $searchQuery)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 12))
+
+                if !searchQuery.isEmpty {
+                    Button {
+                        searchQuery = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Xóa tìm kiếm")
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color(nsColor: .textBackgroundColor))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
+            )
+
+            HStack(spacing: 6) {
+                Button {
+                    isCreatingNewContact = true
+                } label: {
+                    Label("Thêm", systemImage: "plus")
+                        .font(.system(size: 11.5, weight: .semibold))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .foregroundStyle(.white)
+                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.accentColor))
+                }
+                .buttonStyle(.plain)
+
+                Menu {
+                    Button {
+                        importCSV()
+                    } label: {
+                        Label("Import CSV...", systemImage: "square.and.arrow.down")
+                    }
+
+                    Button {
+                        exportCSV()
+                    } label: {
+                        Label("Export CSV...", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(container.contacts.isEmpty)
+                } label: {
+                    Label("CSV", systemImage: "tablecells")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .foregroundStyle(.primary)
+                        .background(
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .fill(Color.primary.opacity(0.07))
+                        )
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+
+                Button {
+                    syncSystemContacts()
+                } label: {
+                    HStack(spacing: 4) {
+                        if isImportingSystemContacts {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: "person.crop.circle.badge.checkmark")
+                                .font(.system(size: 11.5))
+                        }
+                        Text("macOS Contacts")
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .foregroundStyle(.primary)
+                    .background(
+                        RoundedRectangle(cornerRadius: 7, style: .continuous)
+                            .fill(Color.primary.opacity(0.07))
+                    )
+                }
+                .buttonStyle(.plain)
+                .disabled(isImportingSystemContacts)
+                .help("Đọc danh bạ từ ứng dụng Contacts của macOS")
+
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(.horizontal, 10)
+    }
+
+    private func feedbackBanner(text: String, isError: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(isError ? .orange : .green)
+            Text(text)
+                .font(.system(size: 11))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+            Spacer()
+            Button {
+                feedbackMessage = nil
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
+        .background((isError ? Color.orange : Color.green).opacity(0.14))
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .padding(.horizontal, 10)
+    }
+
+    private func sectionHeader(title: String, count: Int, systemImage: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .font(.system(size: 10.5))
+                .foregroundStyle(.secondary)
+            Text("\(title) (\(count))")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private var emptyStateView: some View {
+        VStack(spacing: 8) {
+            Spacer()
+            Image(systemName: "person.2.slash")
+                .font(.system(size: 28))
+                .foregroundStyle(.secondary)
+            Text(searchQuery.isEmpty ? "Danh bạ đang trống" : "Không tìm thấy liên hệ")
+                .font(.system(size: 13, weight: .semibold))
+            Text(searchQuery.isEmpty ? "Nhấn \"+ Thêm\", Import CSV hoặc đọc macOS Contacts để bắt đầu." : "Thử tìm bằng tên, số điện thoại hoặc công ty khác.")
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    // MARK: - Contact Card
+
+    private func contactCard(for contact: ContactEntry) -> some View {
+        let secondary = contact.secondaryNumber?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let company = contact.company?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let notes = contact.notes?.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: contact.isSystemContact ? "person.crop.circle.fill" : "person.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(contact.isSystemContact ? Color.blue : Color.accentColor)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(Color.accentColor.opacity(0.12)))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(contact.name)
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+
+                    if let company, !company.isEmpty {
+                        Text(company)
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer(minLength: 4)
+
+                if !contact.isSystemContact {
+                    HStack(spacing: 4) {
+                        Button {
+                            editingContact = contact
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 10.5))
+                                .frame(width: 22, height: 22)
+                                .foregroundStyle(.primary)
+                                .background(Circle().fill(Color.primary.opacity(0.07)))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Sửa liên hệ")
+
+                        Button {
+                            container.deleteContact(id: contact.id)
+                            container.reloadContacts(query: searchQuery)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.system(size: 10.5))
+                                .frame(width: 22, height: 22)
+                                .foregroundStyle(.red)
+                                .background(Circle().fill(Color.red.opacity(0.1)))
+                        }
+                        .buttonStyle(.plain)
+                        .help("Xóa liên hệ")
+                    }
+                }
+            }
+
+            numberCallRow(label: "Số chính", number: contact.primaryNumber)
+
+            if let secondary, !secondary.isEmpty {
+                numberCallRow(label: "Số phụ", number: secondary)
+            }
+
+            if let notes, !notes.isEmpty {
+                Text(notes)
+                    .font(.system(size: 10.5))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Color.primary.opacity(0.04))
+                    )
+            }
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Color(nsColor: .controlBackgroundColor))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+        )
+    }
+
+    private func numberCallRow(label: String, number: String) -> some View {
+        HStack(spacing: 6) {
+            Text(label)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 48, alignment: .leading)
+
+            Text(number)
+                .font(.system(size: 11.5, weight: .medium).monospacedDigit())
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+
+            Spacer(minLength: 4)
+
+            Button {
+                dialContactNumber(number)
+            } label: {
+                Label("Gọi", systemImage: "phone.fill")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .foregroundStyle(.white)
+                    .background(Capsule().fill(Color.green))
+            }
+            .buttonStyle(.plain)
+            .help("Gọi \(number)")
+        }
+    }
+
+    // MARK: - Actions
+
+    private func dialContactNumber(_ number: String) {
+        let trimmed = number.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        container.dialInput = trimmed
+        container.selectedTab = .dialpad
+        Task { @MainActor in
+            do {
+                _ = try await container.callManager.makeCall(rawInput: trimmed)
+            } catch {
+                container.statusBannerMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func importCSV() {
+        let panel = NSOpenPanel()
+        panel.title = "Import danh bạ CSV"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.commaSeparatedText]
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+
+        do {
+            let csv = try String(contentsOf: url, encoding: .utf8)
+            let count = try container.importContactsFromCSV(csv)
+            container.reloadContacts(query: searchQuery)
+            feedbackMessage = ("Đã import \(count) liên hệ từ tệp CSV.", false)
+        } catch {
+            feedbackMessage = (error.localizedDescription, true)
+        }
+    }
+
+    private func exportCSV() {
+        let panel = NSSavePanel()
+        panel.title = "Export danh bạ CSV"
+        panel.allowedContentTypes = [.commaSeparatedText]
+        panel.nameFieldStringValue = "MASip-Contacts.csv"
+        panel.canCreateDirectories = true
+
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+
+        let csv = container.exportContactsToCSV()
+        do {
+            try csv.write(to: url, atomically: true, encoding: .utf8)
+            feedbackMessage = ("Đã xuất \(container.contacts.count) liên hệ ra tệp CSV.", false)
+        } catch {
+            feedbackMessage = ("Không thể lưu tệp CSV: \(error.localizedDescription)", true)
+        }
+    }
+
+    private func syncSystemContacts() {
+        isImportingSystemContacts = true
+        feedbackMessage = nil
+        Task { @MainActor in
+            defer { isImportingSystemContacts = false }
+            do {
+                let count = try await container.importSystemContacts()
+                showSystemContacts = true
+                feedbackMessage = ("Đã đọc \(count) liên hệ từ Danh bạ macOS.", false)
+            } catch {
+                feedbackMessage = (error.localizedDescription, true)
+            }
+        }
+    }
+}
+
+// MARK: - Contact Editor Sheet
+
+@MainActor
+private struct ContactEditorSheet: View {
+    let existingContact: ContactEntry?
+    let onSave: (ContactEntry) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var name: String
+    @State private var primaryNumber: String
+    @State private var secondaryNumber: String
+    @State private var company: String
+    @State private var notes: String
+    @State private var validationError: String?
+
+    init(contact: ContactEntry?, onSave: @escaping (ContactEntry) -> Void) {
+        self.existingContact = contact
+        self.onSave = onSave
+        self._name = State(initialValue: contact?.name ?? "")
+        self._primaryNumber = State(initialValue: contact?.primaryNumber ?? "")
+        self._secondaryNumber = State(initialValue: contact?.secondaryNumber ?? "")
+        self._company = State(initialValue: contact?.company ?? "")
+        self._notes = State(initialValue: contact?.notes ?? "")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack {
+                Text(existingContact == nil ? "Thêm liên hệ mới" : "Chỉnh sửa liên hệ")
+                    .font(.headline)
+                Spacer()
+                Button("Đóng") {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                labeledField("Tên liên hệ *", placeholder: "VD: Nguyễn Văn A", text: $name)
+                labeledField("Số chính *", placeholder: "VD: 0901234567 hoặc 101", text: $primaryNumber)
+                labeledField("Số phụ", placeholder: "Số máy lẻ hoặc di động", text: $secondaryNumber)
+                labeledField("Công ty / Nhóm", placeholder: "VD: Phòng CSKH", text: $company)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Ghi chú")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    TextField("Thông tin thêm về khách hàng", text: $notes)
+                        .textFieldStyle(.roundedBorder)
+                }
+            }
+
+            if let validationError {
+                Text(validationError)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
+            HStack {
+                Spacer()
+                Button("Hủy") {
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+
+                Button("Lưu liên hệ") {
+                    save()
+                }
+                .buttonStyle(.borderedProminent)
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(.top, 4)
+        }
+        .padding(16)
+        .frame(width: 310)
+    }
+
+    private func labeledField(_ title: String, placeholder: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+            TextField(placeholder, text: text)
+                .textFieldStyle(.roundedBorder)
+        }
+    }
+
+    private func save() {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedPrimary = primaryNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedName.isEmpty else {
+            validationError = "Vui lòng nhập tên liên hệ."
+            return
+        }
+        guard !trimmedPrimary.isEmpty else {
+            validationError = "Vui lòng nhập số điện thoại chính."
+            return
+        }
+
+        let trimmedSecondary = secondaryNumber.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedCompany = company.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        let entry = ContactEntry(
+            id: existingContact?.id ?? UUID(),
+            name: trimmedName,
+            primaryNumber: trimmedPrimary,
+            secondaryNumber: trimmedSecondary.isEmpty ? nil : trimmedSecondary,
+            company: trimmedCompany.isEmpty ? nil : trimmedCompany,
+            notes: trimmedNotes.isEmpty ? nil : trimmedNotes,
+            isSystemContact: false
+        )
+        onSave(entry)
+        dismiss()
+    }
+}

@@ -1,0 +1,4 @@
+module CPjBridge {
+    header "pj_bridge.h"
+    export *
+}

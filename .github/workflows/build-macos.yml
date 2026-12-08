@@ -1,0 +1,166 @@
+name: Build MASip Universal macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+jobs:
+  build-arm64:
+    name: Build arm64 (Apple Silicon)
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Homebrew dependencies (arm64)
+        run: brew install openssl@3 opus libbcg729 cmake pkg-config autoconf automake
+
+      - name: Cache PJSIP build artifacts (arm64)
+        uses: actions/cache@v4
+        with:
+          path: .build-deps/install/arm64
+          key: pjsip-2.15.1-macos-arm64-${{ hashFiles('scripts/build_pjsip.sh') }}
+
+      - name: Build static PJSIP (arm64)
+        run: ./scripts/build_pjsip.sh --arch arm64
+
+      - name: Run unit tests (arm64)
+        env:
+          MASIP_USE_REAL_PJSIP: "1"
+          MASIP_PJSIP_PREFIX: ${{ github.workspace }}/.build-deps/install/arm64
+        run: swift test
+
+      - name: Build release binary (arm64)
+        env:
+          MASIP_USE_REAL_PJSIP: "1"
+          MASIP_PJSIP_PREFIX: ${{ github.workspace }}/.build-deps/install/arm64
+        run: |
+          swift build -c release --arch arm64
+          BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
+          mkdir -p dist/arm64
+          cp "$BIN_DIR/MASipApp" dist/arm64/MASip-arm64
+
+      - name: Upload arm64 binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: masip-bin-arm64
+          path: dist/arm64/MASip-arm64
+          if-no-files-found: error
+
+  build-x86_64:
+    name: Build x86_64 (Intel)
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Homebrew dependencies (x86_64)
+        run: brew install openssl@3 opus libbcg729 cmake pkg-config autoconf automake
+
+      - name: Cache PJSIP build artifacts (x86_64)
+        uses: actions/cache@v4
+        with:
+          path: .build-deps/install/x86_64
+          key: pjsip-2.15.1-macos-x86_64-${{ hashFiles('scripts/build_pjsip.sh') }}
+
+      - name: Build static PJSIP (x86_64)
+        run: ./scripts/build_pjsip.sh --arch x86_64
+
+      - name: Run unit tests (x86_64)
+        env:
+          MASIP_USE_REAL_PJSIP: "1"
+          MASIP_PJSIP_PREFIX: ${{ github.workspace }}/.build-deps/install/x86_64
+        run: swift test
+
+      - name: Build release binary (x86_64)
+        env:
+          MASIP_USE_REAL_PJSIP: "1"
+          MASIP_PJSIP_PREFIX: ${{ github.workspace }}/.build-deps/install/x86_64
+        run: |
+          swift build -c release --arch x86_64
+          BIN_DIR="$(swift build -c release --arch x86_64 --show-bin-path)"
+          mkdir -p dist/x86_64
+          cp "$BIN_DIR/MASipApp" dist/x86_64/MASip-x86_64
+
+      - name: Upload x86_64 binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: masip-bin-x86_64
+          path: dist/x86_64/MASip-x86_64
+          if-no-files-found: error
+
+  package-universal:
+    name: Package Universal App & DMG
+    needs: [build-arm64, build-x86_64]
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download arm64 binary
+        uses: actions/download-artifact@v4
+        with:
+          name: masip-bin-arm64
+          path: dist/arm64
+
+      - name: Download x86_64 binary
+        uses: actions/download-artifact@v4
+        with:
+          name: masip-bin-x86_64
+          path: dist/x86_64
+
+      - name: Create Universal MASip.app bundle
+        run: |
+          mkdir -p dist/MASip.app/Contents/MacOS dist/MASip.app/Contents/Resources
+          lipo -create dist/arm64/MASip-arm64 dist/x86_64/MASip-x86_64 -output dist/MASip.app/Contents/MacOS/MASip
+          chmod +x dist/MASip.app/Contents/MacOS/MASip
+          cp Resources/Info.plist dist/MASip.app/Contents/Info.plist
+          printf 'APPL????' > dist/MASip.app/Contents/PkgInfo
+          cp Resources/HUONG_DAN_CAI_DAT.txt dist/MASip.app/Contents/Resources/HUONG_DAN_CAI_DAT.txt
+          lipo -info dist/MASip.app/Contents/MacOS/MASip
+
+      - name: Code sign MASip.app
+        env:
+          APPLE_DEVELOPER_ID: ${{ secrets.APPLE_DEVELOPER_ID }}
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+        run: |
+          if [[ -n "$APPLE_DEVELOPER_ID" && -n "$APPLE_CERT_P12_BASE64" ]]; then
+            KEYCHAIN_PATH="$RUNNER_TEMP/masip-build.keychain-db"
+            KEYCHAIN_PASS="masip-ci-keychain"
+            echo "$APPLE_CERT_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN_PATH" -P "$APPLE_CERT_PASSWORD" -T /usr/bin/codesign
+            security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+            codesign --force --deep --options runtime --timestamp --sign "$APPLE_DEVELOPER_ID" dist/MASip.app
+            codesign --verify --deep --strict --verbose=2 dist/MASip.app
+            rm -f "$RUNNER_TEMP/cert.p12"
+          elif [[ -n "$APPLE_DEVELOPER_ID" ]]; then
+            codesign --force --deep --options runtime --timestamp --sign "$APPLE_DEVELOPER_ID" dist/MASip.app
+            codesign --verify --deep --strict --verbose=2 dist/MASip.app
+          else
+            codesign --force --deep --sign - dist/MASip.app
+          fi
+
+      - name: Create MASip-Universal.dmg
+        run: |
+          mkdir -p dist/.dmg-staging
+          cp -R dist/MASip.app dist/.dmg-staging/MASip.app
+          ln -s /Applications dist/.dmg-staging/Applications
+          cp Resources/HUONG_DAN_CAI_DAT.txt dist/.dmg-staging/HUONG_DAN_CAI_DAT.txt
+          hdiutil create -volname "MASip" -srcfolder dist/.dmg-staging -ov -format UDZO dist/MASip-Universal.dmg
+          rm -rf dist/.dmg-staging
+
+      - name: Upload MASip-Universal.dmg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MASip-Universal.dmg
+          path: dist/MASip-Universal.dmg
+          if-no-files-found: error
