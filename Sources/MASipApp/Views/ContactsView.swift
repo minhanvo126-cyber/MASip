@@ -43,7 +43,7 @@ struct ContactsView: View {
                     LazyVStack(alignment: .leading, spacing: 7) {
                         if !container.contacts.isEmpty {
                             sectionHeader(
-                                title: "Danh bạ nội bộ",
+                                title: container.t("Local Contacts", vi: "Danh bạ nội bộ"),
                                 count: container.contacts.count,
                                 systemImage: "person.2.fill"
                             )
@@ -56,7 +56,7 @@ struct ContactsView: View {
                         if !container.systemContacts.isEmpty {
                             HStack(spacing: 6) {
                                 sectionHeader(
-                                    title: "Danh bạ macOS",
+                                    title: container.t("macOS Contacts", vi: "Danh bạ macOS"),
                                     count: filteredSystemContacts.count,
                                     systemImage: "person.crop.circle"
                                 )
@@ -66,7 +66,7 @@ struct ContactsView: View {
                                 Button {
                                     showSystemContacts.toggle()
                                 } label: {
-                                    Text(showSystemContacts ? "Ẩn" : "Hiện")
+                                    Text(showSystemContacts ? container.t("Hide", vi: "Ẩn") : container.t("Show", vi: "Hiện"))
                                         .font(.system(size: 10.5, weight: .medium))
                                         .foregroundStyle(Color.accentColor)
                                 }
@@ -116,7 +116,7 @@ struct ContactsView: View {
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
 
-                TextField("Tìm theo tên, số ĐT, công ty...", text: $searchQuery)
+                TextField(container.t("Search name, phone, company...", vi: "Tìm theo tên, số ĐT, công ty..."), text: $searchQuery)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12))
 

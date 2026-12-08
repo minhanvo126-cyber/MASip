@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --canvas: #F7F8FA;
+    --surface: #FFFFFF;
+    --border: #E4E7EC;
+    --ink: #0F172A;
+    --muted: #475569;
+    --signal: #059669;
+    --accent: #0A66FF;
+    --coffee: #FFDD00;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.window-shadow {
+  box-shadow:
+    0 24px 60px -16px rgba(15, 23, 42, 0.16),
+    0 6px 18px -6px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+input[type="range"].masip-slider {
+  accent-color: #0A66FF;
+  height: 4px;
+  cursor: pointer;
+}

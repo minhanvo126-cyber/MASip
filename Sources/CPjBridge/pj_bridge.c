@@ -738,7 +738,7 @@ int32_t pj_bridge_set_hold(int32_t call_id, bool on_hold) {
         pj_thread_sleep(250);
     }
 
-    /* Fallback Local Soft-Hold trên conference bridge nếu tổng đài Cloud VN từ chối hoặc bận giao dịch (PJ_EBUSY -70013) */
+    /* Fallback Local Soft-Hold on conference bridge if PBX rejects or is busy (PJ_EBUSY -70013) */
     if (status == PJ_EBUSY && pjsua_call_get_info(cid, &ci) == PJ_SUCCESS && ci.conf_slot != PJSUA_INVALID_ID) {
         if (on_hold) {
             pjsua_conf_disconnect(0, ci.conf_slot);

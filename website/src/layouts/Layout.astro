@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../config/site';
+import { translations } from '../i18n/translations';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${siteConfig.appName} — ${siteConfig.tagline}`,
+  description = 'Native SwiftUI + static PJSIP 2.15.1 softphone for macOS (Apple Silicon & Intel). Free GPLv3 open source with blind transfer queues, local .m4a recording, G.729, Opus, and Auto-Answer.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="./og-image.png" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[var(--canvas)] text-[var(--ink)] selection:bg-blue-600 selection:text-white">
+    <slot />
+
+    <script is:inline define:vars={{ translations }}>
+      (() => {
+        const STORAGE_KEY = 'masip_site_lang';
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const browserLang = (navigator.language || 'en').toLowerCase().startsWith('vi') ? 'vi' : 'en';
+        let currentLang = saved === 'vi' || saved === 'en' ? saved : 'en';
+
+        function applyLanguage(lang) {
+          currentLang = lang === 'vi' ? 'vi' : 'en';
+          localStorage.setItem(STORAGE_KEY, currentLang);
+          document.documentElement.lang = currentLang;
+          const dict = translations[currentLang] || translations.en;
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (key && dict[key]) {
+              el.textContent = dict[key];
+            }
+          });
+          document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+            btn.textContent = currentLang === 'en' ? 'VI' : 'EN';
+            btn.setAttribute('aria-label', currentLang === 'en' ? 'Switch to Vietnamese' : 'Switch to English');
+          });
+          window.dispatchEvent(new CustomEvent('masip:langchange', { detail: { lang: currentLang } }));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+          // Respect saved preference; default to English for global SEO unless previously toggled
+          if (saved === 'vi' || saved === 'en') {
+            applyLanguage(saved);
+          } else if (browserLang === 'vi' && window.location.search.includes('lang=vi')) {
+            applyLanguage('vi');
+          } else {
+            applyLanguage('en');
+          }
+
+          document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              applyLanguage(currentLang === 'en' ? 'vi' : 'en');
+            });
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

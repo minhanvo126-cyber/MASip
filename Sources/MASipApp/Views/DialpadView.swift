@@ -120,7 +120,7 @@ struct DialpadView: View {
 
     private var dialInputField: some View {
         HStack(spacing: 6) {
-            TextField("Nhập số hoặc tên danh bạ...", text: $container.dialInput)
+            TextField(container.t("Enter number or contact...", vi: "Nhập số hoặc tên danh bạ..."), text: $container.dialInput)
                 .textFieldStyle(.plain)
                 .font(.system(size: 16, weight: .medium).monospacedDigit())
                 .focused($isInputFocused)
@@ -155,12 +155,12 @@ struct DialpadView: View {
                 }
                 .buttonStyle(SnappyButtonStyle())
                 .contextMenu {
-                    Button("Xóa toàn bộ số") {
+                    Button(container.t("Clear all", vi: "Xóa toàn bộ số")) {
                         container.dialInput = ""
                     }
                 }
-                .help("Bấm để xóa 1 ký tự (chuột phải để xóa hết)")
-                .accessibilityLabel("Xóa số")
+                .help(container.t("Click to delete 1 digit (right-click to clear all)", vi: "Bấm để xóa 1 ký tự (chuột phải để xóa hết)"))
+                .accessibilityLabel(container.t("Backspace", vi: "Xóa số"))
             }
         }
         .padding(.horizontal, 12)
@@ -316,7 +316,7 @@ struct DialpadView: View {
                         .font(.system(size: 14, weight: .semibold))
                 }
 
-                Text(isDialing ? "Đang quay số..." : "Gọi ngay")
+                Text(isDialing ? container.t("Dialing...", vi: "Đang quay số...") : container.t("Call", vi: "Gọi ngay"))
                     .font(.system(size: 14, weight: .semibold))
             }
             .frame(maxWidth: .infinity)
@@ -329,7 +329,9 @@ struct DialpadView: View {
         }
         .buttonStyle(SnappyButtonStyle())
         .disabled(!canPlaceCall)
-        .help(hasCallableAccount ? "Thực hiện cuộc gọi (Enter)" : "Hãy bật hoặc chọn một tài khoản SIP trước khi gọi")
+        .help(hasCallableAccount
+            ? container.t("Place call (Enter)", vi: "Thực hiện cuộc gọi (Enter)")
+            : container.t("Enable or select a SIP account first", vi: "Hãy bật hoặc chọn một tài khoản SIP trước khi gọi"))
     }
 
     // MARK: - Actions

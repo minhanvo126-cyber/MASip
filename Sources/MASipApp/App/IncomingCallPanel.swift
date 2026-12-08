@@ -18,9 +18,14 @@ private struct IncomingCallCardView: View {
     let callerSubtitle: String
     let accountLabel: String
     let isCallWaiting: Bool
+    let language: AppLanguage
     let onAnswer: () -> Void
     let onReject: () -> Void
     let onSilence: () -> Void
+
+    private func t(_ en: String, vi: String) -> String {
+        L10n.t(en, vi: vi, language: language)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -29,7 +34,9 @@ private struct IncomingCallCardView: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.green)
 
-                Text(isCallWaiting ? "Cuộc gọi chờ • \(accountLabel)" : "Cuộc gọi đến • \(accountLabel)")
+                Text(isCallWaiting
+                    ? t("Call Waiting • \(accountLabel)", vi: "Cuộc gọi chờ • \(accountLabel)")
+                    : t("Incoming Call • \(accountLabel)", vi: "Cuộc gọi đến • \(accountLabel)"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -53,7 +60,7 @@ private struct IncomingCallCardView: View {
 
             HStack(spacing: 8) {
                 Button(action: onAnswer) {
-                    Label("Trả lời", systemImage: "phone.fill")
+                    Label(t("Answer", vi: "Trả lời"), systemImage: "phone.fill")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
@@ -63,7 +70,7 @@ private struct IncomingCallCardView: View {
                 .background(Color.green, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
                 Button(action: onReject) {
-                    Label("Từ chối", systemImage: "phone.down.fill")
+                    Label(t("Decline", vi: "Từ chối"), systemImage: "phone.down.fill")
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
@@ -76,12 +83,12 @@ private struct IncomingCallCardView: View {
                     Image(systemName: "speaker.slash.fill")
                         .font(.subheadline.weight(.semibold))
                         .frame(width: 36, height: 32)
-                        .help("Im lặng (tắt chuông)")
+                        .help(t("Silence ringtone", vi: "Im lặng (tắt chuông)"))
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.primary)
                 .background(Color.secondary.opacity(0.18), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityLabel("Im lặng")
+                .accessibilityLabel(t("Silence", vi: "Im lặng"))
             }
         }
         .padding(14)
@@ -104,6 +111,7 @@ final class IncomingCallPanelController {
         call: CallSession,
         accountLabel: String,
         isCallWaiting: Bool,
+        language: AppLanguage = .system,
         onAnswer: @escaping (UUID) -> Void,
         onReject: @escaping (UUID) -> Void,
         onSilence: @escaping (UUID) -> Void
@@ -125,6 +133,7 @@ final class IncomingCallPanelController {
             callerSubtitle: callerSubtitle,
             accountLabel: accountLabel,
             isCallWaiting: isCallWaiting,
+            language: language,
             onAnswer: { onAnswer(call.uuid) },
             onReject: { onReject(call.uuid) },
             onSilence: { onSilence(call.uuid) }

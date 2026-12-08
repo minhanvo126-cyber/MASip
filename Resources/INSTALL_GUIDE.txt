@@ -1,0 +1,54 @@
+========================================================================
+MASip — QUICK INSTALL & FIRST-LAUNCH GUIDE (Apple Silicon & Intel)
+========================================================================
+
+MASip runs natively on Apple Silicon (M1/M2/M3/M4) and Intel Macs on
+macOS 13 (Ventura) or later, with zero Homebrew dependencies.
+
+1. INSTALL
+----------
+- Drag "MASip.app" into the "Applications" folder shortcut inside the DMG.
+- Eject the MASip disk image from Finder when finished.
+
+2. FIRST LAUNCH (macOS Gatekeeper Prompt)
+-----------------------------------------
+Until community donations fund an Apple Developer Notarization ID ($99/yr),
+macOS Sequoia (15+) shows a warning on first launch ("MASip Not Opened").
+Bypass it once using either method:
+
+  Option A (GUI — no Terminal required):
+    1) Click "Done" on the warning dialog (do NOT click Move to Trash).
+    2) Open System Settings -> Privacy & Security -> scroll to Security.
+    3) Click "Open Anyway" next to "MASip was blocked to protect your Mac".
+    4) Authenticate with Touch ID / password -> click "Open".
+
+  Option B (1 Terminal command):
+    Open Terminal and run:
+      xattr -cr /Applications/MASip.app
+    Then launch MASip normally from Applications.
+
+3. MICROPHONE PERMISSION
+------------------------
+Click "Allow" when macOS asks for Microphone access. If denied earlier,
+enable it under System Settings -> Privacy & Security -> Microphone.
+
+4. KEYBOARD SHORTCUTS
+---------------------
+* Enter       : Dial entered number / send DTMF during active call
+* Cmd + M     : Proactive Mic Mute / Unmute
+* Cmd + H     : Hold / Resume active call
+* Cmd + D     : Toggle Do Not Disturb (DND)
+* Cmd + Shift + R : Toggle two-way call recording (.m4a)
+* Cmd + 1..4  : Switch Dialpad / History / Contacts / Settings
+
+------------------------------------------------------------------------
+HƯỚNG DẪN NHANH (TIẾNG VIỆT)
+------------------------------------------------------------------------
+1) Kéo "MASip.app" vào thư mục "Applications".
+2) Lần đầu mở nếu macOS báo "MASip Not Opened": bấm "Done", sau đó vào
+   System Settings -> Privacy & Security -> kéo xuống bấm "Open Anyway",
+   hoặc mở Terminal chạy:  xattr -cr /Applications/MASip.app
+3) Bấm "Allow" khi máy hỏi quyền Microphone.
+4) Vào Cài đặt -> Tài khoản -> bấm "Mẫu Cloud PBX" để điền nhanh thông số
+   SIP Server, Domain, Username và Password từ nhà cung cấp tổng đài.
+========================================================================

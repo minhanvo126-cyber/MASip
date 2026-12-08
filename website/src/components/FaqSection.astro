@@ -1,0 +1,40 @@
+---
+const faqs = [
+  {
+    q: 'Why does macOS ask for my login password or Keychain after installing an update?',
+    a: 'MASip stores SIP passwords securely in macOS Keychain. Unsigned (ad-hoc) builds change their code signature hash on each update, so macOS prompts for permission once. Funding an Apple Developer ID via Buy Me a Coffee will eliminate this permanently.',
+  },
+  {
+    q: 'Does MASip lower Spotify or YouTube volume during calls?',
+    a: 'No. MASip uses PJSIP software echo cancellation (Speex AEC) and releases audio capture devices automatically when idle, preventing macOS VoiceProcessingIO from ducking your background audio.',
+  },
+  {
+    q: 'Can I install MASip via Homebrew or homebrew libraries?',
+    a: 'No Homebrew packages are needed on end-user Macs. Static PJSIP 2.15.1, OpenSSL 3, Opus, and libbcg729 binaries are compiled directly inside MASip-Universal.dmg.',
+  },
+  {
+    q: 'Which SIP servers and PBXs are tested with MASip?',
+    a: 'Any RFC 3261 PBX including Asterisk, FreePBX, Issabel, 3CX, FusionPBX, Yeastar, and hosted cloud PBXs over UDP, TCP, or TLS with SRTP.',
+  },
+];
+---
+
+<section class="border-t border-[var(--border)] bg-white py-16 sm:py-20">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6">
+    <h2 data-i18n="faq.heading" class="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+      Frequently asked questions
+    </h2>
+
+    <div class="mt-8 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--canvas)]">
+      {faqs.map((item) => (
+        <details class="group p-5">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[var(--ink)]">
+            <span>{item.q}</span>
+            <span class="font-mono text-base text-[var(--muted)] transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

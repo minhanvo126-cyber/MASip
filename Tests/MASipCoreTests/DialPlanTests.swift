@@ -14,8 +14,8 @@ final class DialPlanTests: XCTestCase {
         acc.dialPrefix = "9"
         let uri = try DialPlan.buildTargetURI(rawInput: "0901 234 567", account: acc)
         XCTAssertEqual(uri, "sip:90901234567@pbx.vn")
-        let transferURI = try DialPlan.buildTargetURI(rawInput: "99001", account: acc, applyDialPrefix: false)
-        XCTAssertEqual(transferURI, "sip:99001@pbx.vn")
+        let transferURI = try DialPlan.buildTargetURI(rawInput: "2001", account: acc, applyDialPrefix: false)
+        XCTAssertEqual(transferURI, "sip:2001@pbx.vn")
     }
 
     func testBuildTargetURIKeepsFullSIPURIAndRejectsEmpty() {

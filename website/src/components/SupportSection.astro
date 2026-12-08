@@ -1,0 +1,101 @@
+---
+import { siteConfig } from '../config/site';
+---
+
+<section id="support" class="border-t border-[var(--border)] bg-[var(--canvas)] py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 data-i18n="support.heading" class="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+        Keep MASip free and fund Apple Notarization
+      </h2>
+      <p data-i18n="support.sub" class="mt-2.5 text-base text-[var(--muted)]">
+        Every cup of coffee helps pay the $99/year Apple Developer ID certificate so new Mac users never see a Gatekeeper prompt again.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-12">
+      <!-- Buy Me a Coffee Card -->
+      <div class="flex flex-col justify-between rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-6 sm:p-8 lg:col-span-7">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full bg-[var(--coffee)] px-3 py-1 text-xs font-bold text-slate-950">
+            <span aria-hidden="true">☕</span>
+            <span>Buy Me a Coffee</span>
+          </div>
+          <h3 data-i18n="support.coffeeTitle" class="mt-4 text-xl font-extrabold text-[var(--ink)]">
+            Support indie macOS development
+          </h3>
+          <p data-i18n="support.coffeeBody" class="mt-2.5 text-sm leading-relaxed text-slate-700">
+            MASip costs $0 for personal and company agents, has zero ads inside the app, and is licensed under GPLv3. If it saves your team from buying $50 softphone licenses, buy the maintainer a coffee.
+          </p>
+
+          <!-- Transparent Funding Milestone -->
+          <div class="mt-5 rounded-xl border border-amber-200 bg-white p-4">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span data-i18n="support.goalLabel">Annual Apple Developer Notarization + Domain Goal</span>
+              <span class="font-mono text-slate-900">$115 / year</span>
+            </div>
+            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full w-1/6 rounded-full bg-amber-400"></div>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-2 text-[11px] font-medium text-slate-600">
+              <span class="rounded-md bg-slate-100 px-2 py-0.5">$5 — One Coffee</span>
+              <span class="rounded-md bg-slate-100 px-2 py-0.5">$15 — Three Coffees</span>
+              <span class="rounded-md bg-slate-100 px-2 py-0.5">$50 — Team Sponsor</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={siteConfig.buyMeACoffeeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl bg-[var(--coffee)] px-5 py-3 text-sm font-extrabold text-slate-950 shadow-xs transition-transform hover:-translate-y-0.5"
+          >
+            <span aria-hidden="true">☕</span>
+            <span data-i18n="support.coffeeBtn">Buy Me a Coffee</span>
+          </a>
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 hover:bg-amber-50"
+          >
+            Star on GitHub
+          </a>
+        </div>
+      </div>
+
+      <!-- Custom Branded Build Card -->
+      <div class="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-white p-6 sm:p-8 lg:col-span-5">
+        <div>
+          <span class="inline-flex rounded-md border border-[var(--border)] bg-[var(--canvas)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--muted)]">
+            For Businesses &amp; Cloud PBX Providers
+          </span>
+          <h3 data-i18n="support.bizTitle" class="mt-4 text-xl font-bold text-[var(--ink)]">
+            Custom Branded Build for Teams &amp; Cloud PBXs
+          </h3>
+          <p data-i18n="support.bizBody" class="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
+            Like MicroSIP Custom Builds, we can package MASip with your company logo, pre-configured SIP server &amp; outbound proxy defaults, custom queue shortcuts, and signed .dmg distribution for fast agent onboarding.
+          </p>
+        </div>
+
+        <div class="mt-6">
+          <a
+            href={`mailto:${siteConfig.contactEmail}?subject=MASip%20Custom%20Branded%20Build%20Inquiry`}
+            class="inline-flex w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--ink)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+            data-i18n="support.bizBtn"
+          >
+            Request Custom Build
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {siteConfig.enableAdSlot && (
+      <div class="mt-8 rounded-xl border border-dashed border-[var(--border)] bg-white p-4 text-center text-xs text-[var(--muted)]">
+        Sponsor / Web Ad Placement
+      </div>
+    )}
+  </div>
+</section>

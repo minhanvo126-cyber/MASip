@@ -23,6 +23,19 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
             return "Hệ thống"
         }
     }
+
+    func title(language: AppLanguage) -> String {
+        switch self {
+        case .accounts:
+            return L10n.t("Accounts", vi: "Tài khoản", language: language)
+        case .audio:
+            return L10n.t("Audio", vi: "Âm thanh", language: language)
+        case .recording:
+            return L10n.t("Recording", vi: "Ghi âm", language: language)
+        case .system:
+            return L10n.t("System", vi: "Hệ thống", language: language)
+        }
+    }
 }
 
 private struct AccountEditorRequest: Identifiable {
@@ -44,9 +57,9 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Picker("Mục cài đặt", selection: $selectedSection) {
+            Picker(container.t("Settings section", vi: "Mục cài đặt"), selection: $selectedSection) {
                 ForEach(SettingsSection.allCases) { section in
-                    Text(section.title).tag(section)
+                    Text(section.title(language: container.appLanguage)).tag(section)
                 }
             }
             .pickerStyle(.segmented)
@@ -107,7 +120,7 @@ struct SettingsView: View {
                     )
                     editorRequest = AccountEditorRequest(account: blank, isNew: true)
                 } label: {
-                    Label("Tạo mới", systemImage: "plus")
+                    Label(container.t("New Account", vi: "Tạo mới"), systemImage: "plus")
                         .font(.system(size: 11.5, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -117,15 +130,15 @@ struct SettingsView: View {
                 .buttonStyle(SnappyButtonStyle())
 
                 Button {
-                    let template = SIPAccount.cloudVNTemplate(
-                        name: "Tổng đài Cloud VN",
+                    let template = SIPAccount.cloudPBXTemplate(
+                        name: container.t("Cloud PBX", vi: "Tổng đài Cloud PBX"),
                         server: "",
                         domain: "",
                         username: ""
                     )
                     editorRequest = AccountEditorRequest(account: template, isNew: true)
                 } label: {
-                    Label("Mẫu Cloud VN", systemImage: "cloud.fill")
+                    Label(container.t("Cloud PBX Preset", vi: "Mẫu Cloud PBX"), systemImage: "cloud.fill")
                         .font(.system(size: 11.5, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -139,7 +152,7 @@ struct SettingsView: View {
                 cardContainer {
                     VStack(alignment: .leading, spacing: 7) {
                         HStack {
-                            Label("Tự động bắt máy (Auto-Answer)", systemImage: "phone.arrow.down.left.fill")
+                            Label("Auto-Answer", systemImage: "phone.arrow.down.left.fill")
                                 .font(.system(size: 12, weight: .semibold))
                             Spacer()
                             Text(activeAcc.name)
@@ -149,7 +162,7 @@ struct SettingsView: View {
                         }
 
                         Toggle(
-                            "Bật Auto-Answer cho tài khoản đang chọn",
+                            container.t("Enable Auto-Answer for active account", vi: "Bật Auto-Answer cho tài khoản đang chọn"),
                             isOn: Binding(
                                 get: { activeAcc.autoAnswer },
                                 set: { enabled in
@@ -167,12 +180,12 @@ struct SettingsView: View {
 
                         if activeAcc.autoAnswer {
                             HStack {
-                                Text("Độ trễ trước khi bắt máy:")
+                                Text(container.t("Answer delay:", vi: "Độ trễ trước khi bắt máy:"))
                                     .font(.system(size: 11))
                                     .foregroundStyle(.secondary)
                                 Spacer()
                                 Stepper(
-                                    "\(activeAcc.autoAnswerDelaySec) giây",
+                                    container.t("\(activeAcc.autoAnswerDelaySec)s", vi: "\(activeAcc.autoAnswerDelaySec) giây"),
                                     value: Binding(
                                         get: { activeAcc.autoAnswerDelaySec },
                                         set: { delay in
@@ -191,7 +204,7 @@ struct SettingsView: View {
                             }
 
                             Toggle(
-                                "Chỉ bắt máy khi tổng đài gửi header Auto-Answer",
+                                container.t("Only answer when PBX sends Auto-Answer header", vi: "Chỉ bắt máy khi tổng đài gửi header Auto-Answer"),
                                 isOn: Binding(
                                     get: { activeAcc.autoAnswerHeaderOnly },
                                     set: { headerOnly in
@@ -217,9 +230,9 @@ struct SettingsView: View {
                         Image(systemName: "person.crop.circle.badge.plus")
                             .font(.system(size: 24))
                             .foregroundStyle(.secondary)
-                        Text("Chưa có tài khoản SIP nào")
+                        Text(container.t("No SIP accounts configured", vi: "Chưa có tài khoản SIP nào"))
                             .font(.system(size: 12.5, weight: .semibold))
-                        Text("Bấm \"+ Mẫu Cloud VN\" để điền sẵn thông số tối ưu cho tổng đài Việt Nam (rport, Keep-Alive 20s, IP Rewrite).")
+                        Text(container.t("Click \"Cloud PBX Preset\" to prefill rport, Keep-Alive 20s, and IP Rewrite for hosted PBXs.", vi: "Bấm \"Mẫu Cloud PBX\" để điền sẵn thông số tối ưu cho tổng đài Cloud (rport, Keep-Alive 20s, IP Rewrite)."))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -251,7 +264,7 @@ struct SettingsView: View {
                         .lineLimit(1)
 
                     if account.isDefault {
-                        Text("Mặc định")
+                        Text(container.t("Default", vi: "Mặc định"))
                             .font(.system(size: 9.5, weight: .semibold))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
@@ -283,7 +296,7 @@ struct SettingsView: View {
                     Spacer()
 
                     if account.isEnabled && !account.isDefault {
-                        Button("Đặt mặc định") {
+                        Button(container.t("Set Default", vi: "Đặt mặc định")) {
                             Task { @MainActor in
                                 await container.selectDefaultAccount(id: account.id)
                             }
@@ -293,7 +306,7 @@ struct SettingsView: View {
                         .controlSize(.mini)
                     }
 
-                    Button("Sửa") {
+                    Button(container.t("Edit", vi: "Sửa")) {
                         editorRequest = AccountEditorRequest(account: account, isNew: false)
                     }
                     .font(.system(size: 10.5, weight: .medium))
@@ -328,7 +341,7 @@ struct SettingsView: View {
             cardContainer {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Label("Thiết bị âm thanh", systemImage: "speaker.wave.2.fill")
+                        Label(container.t("Audio Devices", vi: "Thiết bị âm thanh"), systemImage: "speaker.wave.2.fill")
                             .font(.system(size: 12, weight: .semibold))
                         Spacer()
                         Button {
@@ -355,7 +368,7 @@ struct SettingsView: View {
                     )
 
                     audioDevicePicker(
-                        title: "Loa thoại",
+                        title: container.t("Speaker", vi: "Loa thoại"),
                         devices: container.audioDeviceManager.outputDevices,
                         selection: Binding(
                             get: { container.settings.selectedOutputDeviceUID },
@@ -368,7 +381,7 @@ struct SettingsView: View {
                     )
 
                     audioDevicePicker(
-                        title: "Thiết bị đổ chuông",
+                        title: container.t("Ring Device", vi: "Thiết bị đổ chuông"),
                         devices: container.audioDeviceManager.outputDevices,
                         selection: Binding(
                             get: { container.settings.selectedRingDeviceUID },
@@ -384,11 +397,11 @@ struct SettingsView: View {
 
             cardContainer {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Nhạc chuông & Xử lý thoại", systemImage: "bell.badge.fill")
+                    Label(container.t("Ringtone & Voice Processing", vi: "Nhạc chuông & Xử lý thoại"), systemImage: "bell.badge.fill")
                         .font(.system(size: 12, weight: .semibold))
 
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("Nhạc chuông tùy chỉnh (.wav / .mp3 / .m4a)")
+                        Text(container.t("Custom ringtone (.wav / .mp3 / .m4a)", vi: "Nhạc chuông tùy chỉnh (.wav / .mp3 / .m4a)"))
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)
 
@@ -398,18 +411,18 @@ struct SettingsView: View {
                             .truncationMode(.middle)
 
                         HStack(spacing: 6) {
-                            Button("Chọn file...") {
+                            Button(container.t("Choose file...", vi: "Chọn file...")) {
                                 selectCustomRingtone()
                             }
                             .controlSize(.small)
 
-                            Button(isTestingRingtone ? "Dừng thử" : "Test chuông") {
+                            Button(isTestingRingtone ? container.t("Stop", vi: "Dừng thử") : container.t("Test Ring", vi: "Test chuông")) {
                                 toggleRingtoneTest()
                             }
                             .controlSize(.small)
 
                             if container.settings.customRingtonePath != nil {
-                                Button("Mặc định") {
+                                Button(container.t("Default", vi: "Mặc định")) {
                                     stopRingtoneTestIfNeeded()
                                     var updated = container.settings
                                     updated.customRingtonePath = nil
@@ -423,7 +436,7 @@ struct SettingsView: View {
                     Divider()
 
                     Toggle(
-                        "Khử vọng âm thanh (AEC)",
+                        container.t("Echo Cancellation (AEC)", vi: "Khử vọng âm thanh (AEC)"),
                         isOn: Binding(
                             get: { container.settings.aecEnabled },
                             set: { value in
@@ -436,7 +449,7 @@ struct SettingsView: View {
                     .font(.system(size: 12))
 
                     Toggle(
-                        "Âm báo cuộc gọi chờ (Single Call Beep)",
+                        container.t("Call Waiting Beep", vi: "Âm báo cuộc gọi chờ (Single Call Beep)"),
                         isOn: Binding(
                             get: { container.settings.singleCallBeepEnabled },
                             set: { value in
@@ -452,10 +465,10 @@ struct SettingsView: View {
 
             cardContainer {
                 VStack(alignment: .leading, spacing: 7) {
-                    Label("Thứ tự ưu tiên Codec", systemImage: "waveform")
+                    Label(container.t("Codec Priority Order", vi: "Thứ tự ưu tiên Codec"), systemImage: "waveform")
                         .font(.system(size: 12, weight: .semibold))
 
-                    Text("Ưu tiên từ trên xuống dưới (PCMA/PCMU khuyến nghị cho Cloud VN).")
+                    Text(container.t("Ordered top to bottom (PCMA/PCMU recommended for VoIP).", vi: "Ưu tiên từ trên xuống dưới (khuyến nghị PCMA/PCMU cho tổng đài VoIP)."))
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
 
@@ -579,7 +592,7 @@ struct SettingsView: View {
                         .font(.system(size: 12, weight: .semibold))
 
                     Toggle(
-                        "Tự động ghi âm mọi cuộc gọi",
+                        container.t("Auto-record all calls", vi: "Tự động ghi âm mọi cuộc gọi"),
                         isOn: Binding(
                             get: { container.settings.autoRecordEnabled },
                             set: { value in
@@ -591,14 +604,14 @@ struct SettingsView: View {
                     )
                     .font(.system(size: 12))
 
-                    Text("Mặc định TẮT. Nhân viên vẫn có thể bấm nút ● Rec trong cuộc gọi hoặc nhấn ⌘⇧R bất kỳ lúc nào.")
+                    Text(container.t("OFF by default. Click ● Rec during a call or press ⌘⇧R anytime.", vi: "Mặc định TẮT. Bạn vẫn có thể bấm nút ● Rec trong cuộc gọi hoặc nhấn ⌘⇧R bất kỳ lúc nào."))
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
 
                     Divider()
 
                     Toggle(
-                        "Giữ lại file .WAV gốc sau khi nén .m4a",
+                        container.t("Keep original .WAV after .m4a compression", vi: "Giữ lại file .WAV gốc sau khi nén .m4a"),
                         isOn: Binding(
                             get: { container.settings.keepOriginalWav },
                             set: { value in
@@ -614,7 +627,7 @@ struct SettingsView: View {
 
             cardContainer {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Thư mục lưu file ghi âm", systemImage: "folder.fill")
+                    Label(container.t("Recordings Folder", vi: "Thư mục lưu file ghi âm"), systemImage: "folder.fill")
                         .font(.system(size: 12, weight: .semibold))
 
                     Text(currentDir)
@@ -629,18 +642,18 @@ struct SettingsView: View {
                         )
 
                     HStack(spacing: 6) {
-                        Button("Chọn thư mục...") {
+                        Button(container.t("Choose...", vi: "Chọn thư mục...")) {
                             chooseRecordingsDirectory()
                         }
                         .controlSize(.small)
 
-                        Button("Mở thư mục") {
+                        Button(container.t("Reveal in Finder", vi: "Mở thư mục")) {
                             container.openRecordingsFolder()
                         }
                         .controlSize(.small)
 
                         if currentDir != AppSettings.defaultRecordingsDirectory {
-                            Button("Mặc định") {
+                            Button(container.t("Default", vi: "Mặc định")) {
                                 var updated = container.settings
                                 updated.recordingsDirectory = AppSettings.defaultRecordingsDirectory
                                 updateSettings(updated)
@@ -659,23 +672,48 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             cardContainer {
                 VStack(alignment: .leading, spacing: 7) {
-                    Label("Ứng dụng gọi mặc định (tel: / sip:)", systemImage: "phone.connection.fill")
+                    Label(container.t("Language / Ngôn ngữ", vi: "Ngôn ngữ / Language"), systemImage: "globe")
                         .font(.system(size: 12, weight: .semibold))
 
-                    Text("Để bấm số trực tiếp từ Chrome, Safari hoặc CRM mở bằng MASip:")
+                    Picker(
+                        container.t("Interface language", vi: "Ngôn ngữ giao diện"),
+                        selection: Binding(
+                            get: { container.settings.appLanguage },
+                            set: { value in
+                                var updated = container.settings
+                                updated.appLanguage = value
+                                updateSettings(updated)
+                            }
+                        )
+                    ) {
+                        Text(container.t("System", vi: "Theo máy")).tag(AppLanguage.system)
+                        Text("English").tag(AppLanguage.en)
+                        Text("Tiếng Việt").tag(AppLanguage.vi)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+            }
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 7) {
+                    Label(container.t("Default Calling App (tel: / sip:)", vi: "Ứng dụng gọi mặc định (tel: / sip:)"), systemImage: "phone.connection.fill")
+                        .font(.system(size: 12, weight: .semibold))
+
+                    Text(container.t("To open tel: / sip: links from Chrome, Safari, or your CRM in MASip:", vi: "Để bấm số trực tiếp từ Chrome, Safari hoặc CRM mở bằng MASip:"))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("1. Mở ứng dụng FaceTime trên macOS.")
-                        Text("2. Chọn FaceTime → Cài đặt (Settings) trên thanh menu.")
-                        Text("3. Ở mục \"Mặc định cho cuộc gọi\" (Default for calls), chọn MASip.")
+                        Text(container.t("1. Open Apple FaceTime on macOS.", vi: "1. Mở ứng dụng FaceTime trên macOS."))
+                        Text(container.t("2. Choose FaceTime → Settings from the menu bar.", vi: "2. Chọn FaceTime → Cài đặt (Settings) trên thanh menu."))
+                        Text(container.t("3. Set \"Default for calls\" to MASip.", vi: "3. Ở mục \"Mặc định cho cuộc gọi\" (Default for calls), chọn MASip."))
                     }
                     .font(.system(size: 11))
                     .foregroundStyle(.primary)
 
                     Toggle(
-                        "Luôn giữ cửa sổ nổi trên cùng (Always on Top)",
+                        container.t("Always on Top", vi: "Luôn giữ cửa sổ nổi trên cùng (Always on Top)"),
                         isOn: Binding(
                             get: { container.settings.alwaysOnTop },
                             set: { value in
@@ -729,15 +767,23 @@ struct SettingsView: View {
         cardContainer {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Label("Queue chuyển nhanh (Blind Transfer)", systemImage: "arrow.uturn.right.circle")
+                    Label(container.t("Quick Transfer Queues (Blind Transfer)", vi: "Queue chuyển nhanh (Blind Transfer)"), systemImage: "arrow.uturn.right.circle")
                         .font(.system(size: 12, weight: .semibold))
                     Spacer()
-                    Button("Khôi phục mặc định") {
-                        var updated = container.settings
-                        updated.quickTransferQueues = QuickTransferQueue.defaultVXRQueues
-                        updateSettings(updated)
+                    if !container.settings.quickTransferQueues.isEmpty {
+                        Button(container.t("Clear", vi: "Xoá hết")) {
+                            var updated = container.settings
+                            updated.quickTransferQueues = []
+                            updateSettings(updated)
+                        }
+                        .controlSize(.mini)
                     }
-                    .controlSize(.mini)
+                }
+
+                if container.settings.quickTransferQueues.isEmpty {
+                    Text(container.t("Add your team's extension or ring-group IDs below for one-click blind transfer.", vi: "Thêm mã nhánh hoặc queue bên dưới để chuyển cuộc gọi nhanh bằng 1 cú bấm."))
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
                 }
 
                 ForEach(container.settings.quickTransferQueues) { queue in
@@ -764,12 +810,12 @@ struct SettingsView: View {
                 }
 
                 HStack(spacing: 6) {
-                    TextField("ID (VD: 99001)", text: $newQueueId)
+                    TextField(container.t("ID (e.g. 200)", vi: "ID (VD: 200)"), text: $newQueueId)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 88)
-                    TextField("Tên Queue", text: $newQueueName)
+                    TextField(container.t("Queue Name", vi: "Tên Queue"), text: $newQueueName)
                         .textFieldStyle(.roundedBorder)
-                    Button("Thêm") {
+                    Button(container.t("Add", vi: "Thêm")) {
                         let qid = DialPlan.normalize(input: newQueueId)
                         let qname = newQueueName.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !qid.isEmpty, !qname.isEmpty else { return }
@@ -1190,7 +1236,7 @@ private struct AccountEditorSheet: View {
                         }
                     }
 
-                    formSection("NAT, Keep-Alive & Quay số (Cloud VN)") {
+                    formSection(container.t("NAT, Keep-Alive & Dialing (Cloud PBX)", vi: "NAT, Keep-Alive & Quay số (Cloud PBX)")) {
                         textInputRow("STUN Server", placeholder: "VD: stun.l.google.com:19302", text: $stunServer)
 
                         HStack(spacing: 12) {

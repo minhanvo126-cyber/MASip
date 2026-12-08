@@ -1,0 +1,84 @@
+<section id="features" class="border-t border-[var(--border)] bg-[var(--canvas)] py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <h2 data-i18n="features.heading" class="max-w-2xl text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+      Built for daily voice workflows, not bloat
+    </h2>
+
+    <div class="mt-10 space-y-6">
+      <!-- Row 1 -->
+      <div class="grid items-center gap-6 rounded-2xl border border-[var(--border)] bg-white p-6 sm:p-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <h3 data-i18n="features.row1Title" class="text-xl font-bold tracking-tight text-[var(--ink)]">
+            Call-center speed without paywalls
+          </h3>
+          <p data-i18n="features.row1Body" class="mt-2.5 max-w-2xl leading-relaxed text-[var(--muted)]">
+            Run up to 8 concurrent lines with instant blind transfer, configurable quick queue shortcuts, DTMF transfer fallback (*2 or ##) for strict cloud PBXs, Auto-Answer with Call-Info header detection, and Proactive Mic Mute (Cmd+M) that stays active before and across calls.
+          </p>
+        </div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-4 font-mono text-xs text-slate-700 lg:col-span-5">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 font-semibold text-slate-900">
+            <span>Quick Transfer Sheet</span>
+            <span class="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-800">REFER + DTMF</span>
+          </div>
+          <div class="mt-2.5 space-y-1.5">
+            <div class="flex items-center justify-between rounded-lg bg-white px-3 py-1.5">
+              <span><strong class="text-blue-600">201</strong> Tier 1 Support</span>
+              <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] text-white">Send</span>
+            </div>
+            <div class="flex items-center justify-between rounded-lg bg-white px-3 py-1.5">
+              <span><strong class="text-blue-600">205</strong> Billing Escalation</span>
+              <span class="rounded bg-emerald-600 px-2 py-0.5 text-[10px] text-white">Send</span>
+            </div>
+            <div class="text-[11px] text-slate-500">+ Free-form extension input (105, *2105)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="grid items-center gap-6 rounded-2xl border border-[var(--border)] bg-white p-6 sm:p-8 lg:grid-cols-12">
+        <div class="order-2 rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-4 font-mono text-xs text-slate-700 lg:order-1 lg:col-span-5">
+          <div class="border-b border-[var(--border)] pb-2 font-semibold text-slate-900">
+            CoreAudio + Perceptual dB Gain
+          </div>
+          <div class="mt-2.5 space-y-2 text-[11.5px]">
+            <div class="flex justify-between"><span>Capture (Mic)</span><span class="font-semibold text-slate-900">Headset Mic (pow 2.5 dB)</span></div>
+            <div class="flex justify-between"><span>Playback (Voice)</span><span class="font-semibold text-slate-900">Headset Ear</span></div>
+            <div class="flex justify-between"><span>Ringtone Output</span><span class="font-semibold text-slate-900">MacBook Speakers</span></div>
+            <div class="flex justify-between text-emerald-700"><span>Echo Canceller</span><span class="font-semibold">PJMEDIA_ECHO_SPEEX</span></div>
+          </div>
+        </div>
+        <div class="order-1 lg:order-2 lg:col-span-7">
+          <h3 data-i18n="features.row2Title" class="text-xl font-bold tracking-tight text-[var(--ink)]">
+            macOS audio routed the right way
+          </h3>
+          <p data-i18n="features.row2Body" class="mt-2.5 max-w-2xl leading-relaxed text-[var(--muted)]">
+            Route capture, call speaker, and ringtone to three separate CoreAudio devices with automatic hot-plug recovery. Perceptual logarithmic Mic/Speaker sliders match human loudness, Speex AEC avoids macOS system audio ducking, and local AAC (.m4a) call recording stays optional at all times.
+          </p>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="grid items-center gap-6 rounded-2xl border border-[var(--border)] bg-white p-6 sm:p-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <h3 data-i18n="features.row3Title" class="text-xl font-bold tracking-tight text-[var(--ink)]">
+            Single self-contained app, local privacy
+          </h3>
+          <p data-i18n="features.row3Body" class="mt-2.5 max-w-2xl leading-relaxed text-[var(--muted)]">
+            All media libraries (pjproject 2.15.1, OpenSSL 3, Opus, libbcg729) are compiled statically inside the app bundle. End users never touch Homebrew. Account passwords stay in macOS Keychain, call history and contacts remain in local SQLite, and JSON config exports strip every secret.
+          </p>
+        </div>
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--canvas)] p-4 font-mono text-xs text-slate-700 lg:col-span-5">
+          <div class="border-b border-[var(--border)] pb-2 font-semibold text-slate-900">
+            Static Engine Stack
+          </div>
+          <div class="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
+            <div class="rounded-lg bg-white px-2.5 py-2">pjproject 2.15.1</div>
+            <div class="rounded-lg bg-white px-2.5 py-2">OpenSSL 3 (TLS/SRTP)</div>
+            <div class="rounded-lg bg-white px-2.5 py-2">Opus 48 kHz Audio</div>
+            <div class="rounded-lg bg-white px-2.5 py-2">libbcg729 (G.729)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

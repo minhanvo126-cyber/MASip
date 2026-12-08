@@ -68,7 +68,7 @@ struct MainWindowView: View {
 
         return Menu {
             if container.accounts.isEmpty {
-                Text("Chưa có tài khoản SIP nào")
+                Text(container.t("No SIP accounts yet", vi: "Chưa có tài khoản SIP nào"))
             } else {
                 ForEach(container.accounts) { account in
                     let itemStatus = accountStatusPresentation(for: account)
@@ -93,7 +93,7 @@ struct MainWindowView: View {
             Button {
                 container.selectedTab = .settings
             } label: {
-                Label("Quản lý tài khoản...", systemImage: "person.crop.circle.badge.plus")
+                Label(container.t("Manage accounts...", vi: "Quản lý tài khoản..."), systemImage: "person.crop.circle.badge.plus")
             }
         } label: {
             HStack(spacing: 6) {
@@ -102,7 +102,7 @@ struct MainWindowView: View {
                     .frame(width: 8, height: 8)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(current?.name ?? "Chưa có tài khoản")
+                    Text(current?.name ?? container.t("No Account", vi: "Chưa có tài khoản"))
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
@@ -126,7 +126,7 @@ struct MainWindowView: View {
         }
         .menuStyle(.borderlessButton)
         .fixedSize(horizontal: false, vertical: true)
-        .help("Chọn nhanh tài khoản gọi ra")
+        .help(container.t("Select active SIP account", vi: "Chọn nhanh tài khoản gọi ra"))
     }
 
     private var autoAnswerButton: some View {
@@ -153,8 +153,10 @@ struct MainWindowView: View {
         }
         .buttonStyle(SnappyButtonStyle())
         .disabled(!hasAccount)
-        .help(isAutoAnswer ? "Tự động bắt máy đang BẬT (bấm để tắt)" : "Bật tự động bắt máy (Auto-Answer)")
-        .accessibilityLabel("Tự động bắt máy")
+        .help(isAutoAnswer
+            ? container.t("Auto-Answer is ON (click to disable)", vi: "Tự động bắt máy đang BẬT (bấm để tắt)")
+            : container.t("Enable Auto-Answer", vi: "Bật tự động bắt máy (Auto-Answer)"))
+        .accessibilityLabel("Auto-Answer")
     }
 
     private var dndButton: some View {
@@ -177,8 +179,8 @@ struct MainWindowView: View {
             )
         }
         .buttonStyle(SnappyButtonStyle())
-        .help("Không làm phiền (DND) — ⌘D")
-        .accessibilityLabel("Không làm phiền")
+        .help(container.t("Do Not Disturb (DND) — ⌘D", vi: "Không làm phiền (DND) — ⌘D"))
+        .accessibilityLabel("Do Not Disturb")
     }
 
     private var alwaysOnTopButton: some View {
@@ -200,7 +202,9 @@ struct MainWindowView: View {
                 )
         }
         .buttonStyle(SnappyButtonStyle())
-        .help(isPinned ? "Bỏ ghim luôn nổi trên cùng" : "Ghim luôn hiển thị trên cùng")
+        .help(isPinned
+            ? container.t("Unpin Always on Top", vi: "Bỏ ghim luôn nổi trên cùng")
+            : container.t("Pin Always on Top", vi: "Ghim luôn hiển thị trên cùng"))
         .accessibilityLabel("Always on Top")
     }
 
@@ -219,8 +223,8 @@ struct MainWindowView: View {
                 )
         }
         .buttonStyle(SnappyButtonStyle())
-        .help("Mở nhanh Cài đặt — ⌘4")
-        .accessibilityLabel("Cài đặt")
+        .help(container.t("Open Settings — ⌘4", vi: "Mở nhanh Cài đặt — ⌘4"))
+        .accessibilityLabel(container.t("Settings", vi: "Cài đặt"))
     }
 
     // MARK: - Status Banner
@@ -295,7 +299,7 @@ struct MainWindowView: View {
                     }
                 }
 
-                Text(tab.title)
+                Text(tab.title(language: container.appLanguage))
                     .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium))
                     .lineLimit(1)
             }
@@ -352,7 +356,7 @@ struct MainWindowView: View {
                     HStack(spacing: 4) {
                         Image(systemName: isMicMuted ? "mic.slash.fill" : "mic.fill")
                             .font(.system(size: 10.5, weight: .semibold))
-                        Text(isMicMuted ? "Tắt" : "Mic")
+                        Text(isMicMuted ? container.t("Off", vi: "Tắt") : "Mic")
                             .font(.system(size: 10, weight: .semibold))
                     }
                     .frame(width: 56, height: 22)
@@ -363,8 +367,10 @@ struct MainWindowView: View {
                     )
                 }
                 .buttonStyle(SnappyButtonStyle())
-                .help(isMicMuted ? "Mic đang tắt chủ động — bấm để bật lại (⌘M)" : "Bấm để tắt Mic chủ động trước hoặc trong khi gọi (⌘M)")
-                .accessibilityLabel("Tắt hoặc bật Mic chủ động")
+                .help(isMicMuted
+                    ? container.t("Proactive Mic Mute is ON — click to unmute (⌘M)", vi: "Mic đang tắt chủ động — bấm để bật lại (⌘M)")
+                    : container.t("Mute microphone before or during a call (⌘M)", vi: "Bấm để tắt Mic chủ động trước hoặc trong khi gọi (⌘M)"))
+                .accessibilityLabel(container.t("Toggle Proactive Mic Mute", vi: "Tắt hoặc bật Mic chủ động"))
 
                 Slider(
                     value: Binding(
@@ -389,7 +395,7 @@ struct MainWindowView: View {
                     HStack(spacing: 4) {
                         Image(systemName: isSpeakerMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                             .font(.system(size: 10.5, weight: .semibold))
-                        Text(isSpeakerMuted ? "Tắt" : "Loa")
+                        Text(isSpeakerMuted ? container.t("Off", vi: "Tắt") : container.t("Spk", vi: "Loa"))
                             .font(.system(size: 10, weight: .semibold))
                     }
                     .frame(width: 56, height: 22)
@@ -400,8 +406,10 @@ struct MainWindowView: View {
                     )
                 }
                 .buttonStyle(SnappyButtonStyle())
-                .help(isSpeakerMuted ? "Loa đang tắt — bấm để bật lại" : "Bấm để tắt tiếng Loa nhanh")
-                .accessibilityLabel("Tắt hoặc bật Loa")
+                .help(isSpeakerMuted
+                    ? container.t("Speaker is muted — click to unmute", vi: "Loa đang tắt — bấm để bật lại")
+                    : container.t("Quick mute speaker & ringtone", vi: "Bấm để tắt tiếng Loa nhanh"))
+                .accessibilityLabel(container.t("Toggle Speaker Mute", vi: "Tắt hoặc bật Loa"))
 
                 Slider(
                     value: Binding(
@@ -427,10 +435,10 @@ struct MainWindowView: View {
 
     private func accountStatusPresentation(for account: SIPAccount?) -> (color: Color, label: String) {
         guard let account else {
-            return (.gray, "Chưa có tài khoản")
+            return (.gray, container.t("No Account", vi: "Chưa có tài khoản"))
         }
         guard account.isEnabled else {
-            return (.gray, "Đã tắt")
+            return (.gray, container.t("Disabled", vi: "Đã tắt"))
         }
 
         let state = container.callManager.registrationStates[account.id] ?? .idle
@@ -442,7 +450,7 @@ struct MainWindowView: View {
         case .failed:
             return (.red, "Error")
         case .idle:
-            return (.gray, "Chưa đăng ký")
+            return (.gray, container.t("Offline", vi: "Chưa đăng ký"))
         }
     }
 }

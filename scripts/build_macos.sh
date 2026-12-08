@@ -242,8 +242,8 @@ if [[ -f "$ROOT_DIR/Resources/AppIcon-1024.png" && -x "$ROOT_DIR/scripts/generat
     "$ROOT_DIR/scripts/generate_icns.sh" "$ROOT_DIR/Resources/AppIcon-1024.png" "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 fi
 
-if [[ -f "$ROOT_DIR/Resources/HUONG_DAN_CAI_DAT.txt" ]]; then
-    cp "$ROOT_DIR/Resources/HUONG_DAN_CAI_DAT.txt" "$APP_BUNDLE/Contents/Resources/HUONG_DAN_CAI_DAT.txt"
+if [[ -f "$ROOT_DIR/Resources/INSTALL_GUIDE.txt" ]]; then
+    cp "$ROOT_DIR/Resources/INSTALL_GUIDE.txt" "$APP_BUNDLE/Contents/Resources/INSTALL_GUIDE.txt"
 fi
 
 echo "[build_macos] Binary architectures:"
@@ -264,8 +264,8 @@ if [[ "$SKIP_DMG" -eq 0 ]]; then
 
     cp -R "$APP_BUNDLE" "$STAGING_DIR/MASip.app"
     ln -s /Applications "$STAGING_DIR/Applications"
-    if [[ -f "$ROOT_DIR/Resources/HUONG_DAN_CAI_DAT.txt" ]]; then
-        cp "$ROOT_DIR/Resources/HUONG_DAN_CAI_DAT.txt" "$STAGING_DIR/HUONG_DAN_CAI_DAT.txt"
+    if [[ -f "$ROOT_DIR/Resources/INSTALL_GUIDE.txt" ]]; then
+        cp "$ROOT_DIR/Resources/INSTALL_GUIDE.txt" "$STAGING_DIR/INSTALL_GUIDE.txt"
     fi
 
     echo "[build_macos] Creating DMG at $DMG_PATH..."

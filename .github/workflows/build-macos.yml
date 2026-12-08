@@ -1,5 +1,8 @@
 name: Build MASip Universal macOS
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -122,7 +125,7 @@ jobs:
           printf 'APPL????' > dist/MASip.app/Contents/PkgInfo
           chmod +x scripts/generate_icns.sh
           ./scripts/generate_icns.sh Resources/AppIcon-1024.png dist/MASip.app/Contents/Resources/AppIcon.icns
-          cp Resources/HUONG_DAN_CAI_DAT.txt dist/MASip.app/Contents/Resources/HUONG_DAN_CAI_DAT.txt
+          cp Resources/INSTALL_GUIDE.txt dist/MASip.app/Contents/Resources/INSTALL_GUIDE.txt
           lipo -info dist/MASip.app/Contents/MacOS/MASip
 
       - name: Code sign MASip.app
@@ -156,13 +159,36 @@ jobs:
           mkdir -p dist/.dmg-staging
           cp -R dist/MASip.app dist/.dmg-staging/MASip.app
           ln -s /Applications dist/.dmg-staging/Applications
-          cp Resources/HUONG_DAN_CAI_DAT.txt dist/.dmg-staging/HUONG_DAN_CAI_DAT.txt
+          cp Resources/INSTALL_GUIDE.txt dist/.dmg-staging/INSTALL_GUIDE.txt
           hdiutil create -volname "MASip" -srcfolder dist/.dmg-staging -ov -format UDZO dist/MASip-Universal.dmg
           rm -rf dist/.dmg-staging
+          (cd dist && shasum -a 256 MASip-Universal.dmg > SHA256SUMS.txt)
 
       - name: Upload MASip-Universal.dmg artifact
         uses: actions/upload-artifact@v4
         with:
           name: MASip-Universal.dmg
-          path: dist/MASip-Universal.dmg
+          path: |
+            dist/MASip-Universal.dmg
+            dist/SHA256SUMS.txt
           if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [package-universal]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download packaged DMG artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: MASip-Universal.dmg
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/MASip-Universal.dmg
+            dist/SHA256SUMS.txt

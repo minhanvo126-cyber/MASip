@@ -81,7 +81,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         button.image = makeStatusImage(dotColor: dotColor)
         if missedCount > 0 {
             button.title = " \(missedCount)"
-            button.toolTip = "MASip • \(missedCount) cuộc gọi nhỡ"
+            button.toolTip = container.t("MASip • \(missedCount) missed", vi: "MASip • \(missedCount) cuộc gọi nhỡ")
         } else {
             button.title = ""
             button.toolTip = "MASip"
@@ -191,19 +191,19 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.autoenablesItems = false
 
-        let headerItem = NSMenuItem(title: "Tài khoản SIP", action: nil, keyEquivalent: "")
+        let headerItem = NSMenuItem(title: container.t("SIP Accounts", vi: "Tài khoản SIP"), action: nil, keyEquivalent: "")
         headerItem.isEnabled = false
         menu.addItem(headerItem)
 
         if container.accounts.isEmpty {
-            let emptyItem = NSMenuItem(title: "  Chưa có tài khoản", action: nil, keyEquivalent: "")
+            let emptyItem = NSMenuItem(title: container.t("  No accounts", vi: "  Chưa có tài khoản"), action: nil, keyEquivalent: "")
             emptyItem.isEnabled = false
             menu.addItem(emptyItem)
         } else {
             let activeId = container.activeAccount?.id
             for account in container.accounts {
                 let state = container.callManager.registrationStates[account.id] ?? .idle
-                let stateLabel = account.isEnabled ? state.displayText : "Đã tắt"
+                let stateLabel = account.isEnabled ? state.displayText : container.t("Disabled", vi: "Đã tắt")
                 let title = "  \(account.name) (\(stateLabel))"
                 let item = NSMenuItem(
                     title: title,
@@ -221,7 +221,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         let dndItem = NSMenuItem(
-            title: "Không làm phiền (DND)",
+            title: container.t("Do Not Disturb (DND)", vi: "Không làm phiền (DND)"),
             action: #selector(toggleDNDAction),
             keyEquivalent: ""
         )
@@ -231,7 +231,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
         let autoAnswerOn = container.activeAccount?.autoAnswer ?? false
         let autoAnswerItem = NSMenuItem(
-            title: "Tự động bắt máy (Auto-Answer)",
+            title: "Auto-Answer",
             action: #selector(toggleAutoAnswerAction),
             keyEquivalent: ""
         )
@@ -241,7 +241,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(autoAnswerItem)
 
         let globalMuteItem = NSMenuItem(
-            title: "Tắt Mic chủ động (Mute)",
+            title: container.t("Proactive Mic Mute", vi: "Tắt Mic chủ động (Mute)"),
             action: #selector(toggleGlobalMuteAction),
             keyEquivalent: ""
         )
@@ -252,7 +252,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         let recordingsItem = NSMenuItem(
-            title: "Mở thư mục Ghi âm",
+            title: container.t("Open Recordings Folder", vi: "Mở thư mục Ghi âm"),
             action: #selector(openRecordingsFolderAction),
             keyEquivalent: ""
         )
@@ -260,7 +260,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(recordingsItem)
 
         let showWindowItem = NSMenuItem(
-            title: "Hiện cửa sổ chính",
+            title: container.t("Show Main Window", vi: "Hiện cửa sổ chính"),
             action: #selector(showMainWindowAction),
             keyEquivalent: ""
         )
@@ -270,7 +270,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(
-            title: "Thoát MASip",
+            title: container.t("Quit MASip", vi: "Thoát MASip"),
             action: #selector(quitAppAction),
             keyEquivalent: "q"
         )

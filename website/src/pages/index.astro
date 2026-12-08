@@ -1,0 +1,89 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import MasipDemoWindow from '../components/MasipDemoWindow.astro';
+import ComparisonTable from '../components/ComparisonTable.astro';
+import FeaturesSection from '../components/FeaturesSection.astro';
+import InstallGuide from '../components/InstallGuide.astro';
+import SupportSection from '../components/SupportSection.astro';
+import FaqSection from '../components/FaqSection.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../config/site';
+---
+
+<Layout>
+  <Navbar />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative overflow-hidden py-14 sm:py-20">
+      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-white px-3 py-1 text-xs font-semibold text-[var(--muted)] shadow-xs">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span>{siteConfig.architectures} • {siteConfig.license}</span>
+          </div>
+
+          <h1 data-i18n="hero.title" class="mt-5 text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+            The free MicroSIP for macOS
+          </h1>
+
+          <p data-i18n="hero.subtitle" class="mt-4 max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+            Native SwiftUI softphone powered by static C PJSIP 2.15.1. Universal binary for Apple Silicon and Intel Macs, GPLv3 open source, with blind transfer queues, local .m4a recording, and G.729 built in.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href={siteConfig.downloadUrl}
+              class="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-bold text-white shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-blue-700"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+              <span data-i18n="hero.download">Download for macOS (.dmg)</span>
+            </a>
+
+            <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-slate-50"
+              data-i18n="hero.source"
+            >
+              View Source on GitHub
+            </a>
+
+            <a
+              href={siteConfig.buyMeACoffeeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--coffee)] px-4 py-3 text-sm font-bold text-slate-950 transition-transform hover:-translate-y-0.5"
+            >
+              <span aria-hidden="true">☕</span>
+              <span data-i18n="hero.coffee">Buy Me a Coffee</span>
+            </a>
+          </div>
+
+          <div class="mt-7 grid grid-cols-2 gap-3 border-t border-[var(--border)] pt-5 text-xs font-semibold text-[var(--muted)] sm:grid-cols-4">
+            <div data-i18n="hero.meta1">10.6 MB Universal DMG</div>
+            <div data-i18n="hero.meta2">macOS 13 Ventura+</div>
+            <div data-i18n="hero.meta3">GPLv3 Open Source</div>
+            <div data-i18n="hero.meta4">Zero Ads in App</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <MasipDemoWindow />
+        </div>
+      </div>
+    </section>
+
+    <ComparisonTable />
+    <FeaturesSection />
+    <InstallGuide />
+    <SupportSection />
+    <FaqSection />
+  </main>
+
+  <Footer />
+</Layout>

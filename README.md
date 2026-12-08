@@ -1,112 +1,94 @@
-# MASip — Phần mềm gọi điện SIP Native cho macOS
+<p align="center">
+  <img src="Resources/AppIcon-1024.png" width="96" height="96" alt="MASip App Icon" />
+</p>
 
-**MASip** (`com.ma.masip`) là ứng dụng softphone SIP chạy native trên macOS (SwiftUI + AppKit + lõi thoại C `PJSIP`), tối ưu cho tác nghiệp CSKH và tổng đài Cloud Việt Nam:
+<h1 align="center">MASip — Free Open-Source SIP Softphone for macOS</h1>
 
-- **Lõi thoại audio-only gọn nhẹ:** `pjproject 2.15.1` liên kết tĩnh cùng `OpenSSL 3` (TLS/SRTP), `Opus`, và `bcg729` (G.729) — **100% độc lập**, máy người dùng cuối không cần cài Homebrew.
-- **Đầy đủ tính năng tổng đài CSKH:** Đa tài khoản SIP, tối đa 8 line song song, Hold/Resume, Mute, chỉnh gain Mic/Loa, Blind Transfer & Attended Transfer (nối máy A↔B có bảo toàn khách nếu thất bại), fallback chuyển máy bằng mã DTMF (`*2` / `##`), Conference nhiều bên, Auto-Answer (hỗ trợ header `Call-Info`/`Alert-Info`), DND (`486 Busy`).
-- **Âm thanh & Ghi âm chuẩn macOS:** Tách riêng 3 thiết bị `Microphone`, `Speaker`, `Ring Device`, xử lý hot-plug CoreAudio; ghi âm 2 chiều bật/tắt linh hoạt (`Cmd+Shift+R` hoặc công tắc Auto-Record mặc định TẮT) nén nền `.m4a` AAC 64 kbps bằng `AVFoundation`.
-- **Trải nghiệm desktop gọn nhẹ:** Cửa sổ chính `330 × 540 pt` hỗ trợ Always on Top, Menu Bar status dot + missed call badge, popup cuộc gọi đến `NSPanel` không cướp focus, xử lý URL scheme `tel:` / `sip:`, mật khẩu lưu macOS Keychain, lịch sử & danh bạ lưu SQLite cục bộ.
+<p align="center">
+  Native SwiftUI + AppKit SIP softphone powered by static C <strong>PJSIP 2.15.1</strong> (OpenSSL 3, Opus, G.729).<br/>
+  Built as a free, fast, privacy-first alternative to Zoiper for Apple Silicon &amp; Intel Macs.
+</p>
 
----
-
-## Yêu cầu hệ thống
-
-- **Chạy ứng dụng (`MASip.app` / `MASip-Universal.dmg`):**
-  - macOS **13.0 (Ventura)** trở lên.
-  - Hỗ trợ cả **Apple Silicon** (`arm64`: M1/M2/M3/M4) và **Intel** (`x86_64`).
-- **Môi trường tự build từ mã nguồn:**
-  - Xcode 15+ hoặc Xcode Command Line Tools (`xcode-select --install`).
-  - Homebrew kèm các gói: `openssl@3`, `opus`, `libbcg729`, `cmake`, `pkg-config`, `autoconf`, `automake`.
-  - Python 3 (có sẵn qua Xcode CLT) nếu chạy `scripts/mock_sip_server.py`.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPLv3" /></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B%20Universal%20(arm64%20%2B%20x86__64)-black.svg" alt="macOS 13+ Universal" />
+  <a href="https://buymeacoffee.com/masip"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support%20Apple%20Signing-FFDD00?logo=buymeacoffee&logoColor=000000" alt="Buy Me a Coffee" /></a>
+</p>
 
 ---
 
-## Build nhanh trên MacBook M1 (3 lệnh)
+## Why MASip?
+
+Windows users have **MicroSIP** — lightweight, free, and reliable. macOS users mostly face paid upgrades (`Zoiper`, `Bria`) just for blind transfer, call recording, or G.729.
+
+**MASip** brings a native, zero-dependency SIP softphone to macOS under **GNU GPLv3**:
+
+- **Zero dependencies Universal `.dmg`:** Statically links `pjproject 2.15.1`, `OpenSSL 3` (TLS/SRTP), `Opus`, and `libbcg729` (G.729) for both Apple Silicon (`M1/M2/M3/M4`) and Intel Macs.
+- **Call-center ready:** Up to 8 concurrent lines, Blind Transfer + configurable Quick Transfer Queues + DTMF transfer fallback (`*2` / `##`), Attended Transfer, Conference merge, Auto-Answer (supports `Call-Info` / `Alert-Info`), DND (`486 Busy`), and **Proactive Mic Mute** (`Cmd+M`).
+- **macOS Audio discipline:** Independent `Microphone`, `Speaker`, and `Ring Device` routing, CoreAudio hot-plug recovery, perceptual logarithmic Mic/Speaker gain sliders, software AEC without system audio ducking, and optional local `.m4a` AAC call recording (`Cmd+Shift+R`, OFF by default).
+- **Privacy & native UX:** `330 x 540 pt` main window with Always-on-Top, menu bar status dot & missed badge, non-stealing `NSPanel` incoming call alert, `tel:` / `sip:` URL handling, Keychain password storage, and local SQLite logs. Bilingual **English + Vietnamese** UI.
+
+---
+
+## Download & First-Launch Setup
+
+1. Download **`MASip-Universal.dmg`** from [GitHub Releases](../../releases).
+2. Drag `MASip.app` to `Applications`.
+3. On macOS Sequoia (15+), if Gatekeeper shows *"MASip Not Opened"* (before an Apple Developer Notarization ID is funded):
+   - Click **Done** → open **System Settings → Privacy & Security** → click **Open Anyway**, **or**
+   - Run once in Terminal: `xattr -cr /Applications/MASip.app`
+
+---
+
+## Support the Project (Buy Me a Coffee) & Custom Business Builds
+
+MASip is 100% free under GPLv3 — no ads inside the app and no locked basic features.
+
+- ☕ **Buy Me a Coffee:** Donations directly fund the **$99/year Apple Developer ID** so MASip can be notarized by Apple and install without Gatekeeper warnings: [buymeacoffee.com/masip](https://buymeacoffee.com/masip) *(update with your Buy Me a Coffee URL before launch)*.
+- 🏢 **Custom Branded Builds:** Need MASip pre-configured with your company icon, default Cloud PBX preset, and team transfer queues? Open an issue or reach out via the website in [`website/`](website/).
+
+---
+
+## Building from Source (macOS 13+, Xcode 15+)
 
 ```bash
-# 1. Cài các thư viện phụ thuộc qua Homebrew (chỉ làm 1 lần)
+# 1. Install static build dependencies once via Homebrew
 brew install openssl@3 opus libbcg729 cmake pkg-config autoconf automake
 
-# 2. Cấp quyền thực thi cho script (chỉ làm 1 lần sau khi clone)
-chmod +x scripts/build_pjsip.sh scripts/build_macos.sh
+# 2. Make build scripts executable
+chmod +x scripts/build_pjsip.sh scripts/build_macos.sh scripts/generate_icns.sh
 
-# 3. Biên dịch PJSIP tĩnh + build MASip Release + đóng gói dist/MASip.app và dist/MASip.dmg
+# 3. Compile static PJSIP + Release MASip.app + Universal or native .dmg
 ./scripts/build_macos.sh --arch arm64
+# Optional subsequent fast rebuilds:
+./scripts/build_macos.sh --arch arm64 --skip-pjsip
 ```
 
-Tuỳ chọn hữu ích cho các lần build sau:
-- Build lại Swift nhanh mà không cần biên dịch lại PJSIP (tái sử dụng `.build-deps/install/arm64`):
-  ```bash
-  ./scripts/build_macos.sh --arch arm64 --skip-pjsip
-  ```
-- Chỉ build `.app` chưa cần nén `.dmg`:
-  ```bash
-  ./scripts/build_macos.sh --arch arm64 --skip-pjsip --skip-dmg
-  ```
-- Ký ứng dụng bằng Apple Developer ID (tuỳ chọn nếu có chứng chỉ trả phí):
-  ```bash
-  APPLE_DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)" ./scripts/build_macos.sh --arch arm64
-  ```
-  Nếu không đặt `APPLE_DEVELOPER_ID`, script tự tạo/dùng chứng chỉ tự ký cục bộ `MASip Local Dev` trong Keychain để giữ ổn định quyền Microphone và Keychain qua các lần build.
-
----
-
-## Chạy Unit Test (`swift test`)
-
-1. **Chế độ mặc định (Stub C — không cần biên dịch PJSIP, chạy tức thì):**
-   ```bash
-   swift test
-   ```
-2. **Chế độ liên kết lõi PJSIP thật (sau khi chạy `./scripts/build_pjsip.sh`):**
-   ```bash
-   MASIP_USE_REAL_PJSIP=1 MASIP_PJSIP_PREFIX="$PWD/.build-deps/install/$(uname -m)" swift test
-   ```
-
----
-
-## Kiểm thử cục bộ với `scripts/mock_sip_server.py`
-
-Không cần tài khoản nhánh test của công ty, bạn có thể chạy máy chủ SIP giả lập ngay trên máy để kiểm tra luồng `REGISTER`, cuộc gọi đi, cuộc gọi đến và từ chối bận:
+### Run Unit Tests & Local Mock SIP Server
 
 ```bash
-# Chạy mock SIP server ở 127.0.0.1:5060 (UDP)
+# Stub C unit tests (instant, no PJSIP build required)
+swift test
+
+# Real static PJSIP unit tests (after build_pjsip.sh)
+MASIP_USE_REAL_PJSIP=1 MASIP_PJSIP_PREFIX="$PWD/.build-deps/install/$(uname -m)" swift test
+
+# Test calls locally without a live PBX
 python3 scripts/mock_sip_server.py --host 127.0.0.1 --port 5060
 ```
 
-Trong cửa sổ **MASip → Cài đặt → Tài khoản**:
-- Tạo tài khoản trỏ về `SIP Server: 127.0.0.1:5060`, `Domain: 127.0.0.1`, `Username: 101`, `Password: test`, `Transport: UDP`.
-- Khi trạng thái chuyển **Online**:
-  - **Test gọi đi:** Bấm số bất kỳ (ví dụ `102`) → `mock_sip_server.py` tự động trả `100 Trying`, `180 Ringing`, sau `0.4s` trả `200 OK` kèm SDP & bật UDP RTP echo.
-  - **Test popup cuộc gọi đến:** Trên terminal đang chạy `mock_sip_server.py`, gõ:
-    ```text
-    call 0901234567 Khach Hang Test
-    ```
-    MASip sẽ hiện `IncomingCallPanel` nổi góc trên phải mà không cướp focus bàn phím. Gõ `bye` để mock server ngắt máy.
-  - **Test lỗi bận (`486 Busy Here`):**
-    ```bash
-    python3 scripts/mock_sip_server.py --reject-code 486
-    ```
+---
+
+## Phiên bản Tiếng Việt (Tóm tắt)
+
+**MASip** là phần mềm gọi điện SIP mã nguồn mở miễn phí (giấy phép **GPLv3**) viết native cho macOS (hỗ trợ cả chip M1–M4 và Intel):
+
+- **Nhẹ & Độc lập:** Đóng gói sẵn PJSIP 2.15.1, OpenSSL 3, Opus, G.729 — người dùng cuối chỉ cần tải `MASip-Universal.dmg` về dùng, không cần cài Homebrew.
+- **Đủ tính năng CSKH:** Tối đa 8 line, Blind Transfer + Queue chuyển nhanh, DTMF fallback (`*2`/`##`), Auto-Answer, DND, Tắt Mic chủ động (`Cmd+M`), tách riêng Mic / Loa thoại / Loa chuông, ghi âm `.m4a` (`Cmd+Shift+R`), song ngữ **Anh – Việt** trong **Cài đặt → Hệ thống**.
+- **Ủng hộ dự án:** Mọi đóng góp qua **Buy Me a Coffee** dùng để duy trì chứng chỉ Apple Developer Notarization ($99/năm) giúp cài app không còn cảnh báo Gatekeeper.
 
 ---
 
-## Build Universal Binary (`arm64` + `x86_64`) qua GitHub Actions
+## License
 
-Workflow `.github/workflows/build-macos.yml` tự động chạy song song 2 runner:
-- `build-arm64` trên `macos-14`
-- `build-x86_64` trên `macos-15-intel`
-- `package-universal` ghép 2 binary bằng `lipo -create`, đóng gói `MASip.app` kèm `Resources/HUONG_DAN_CAI_DAT.txt` và xuất artifact **`MASip-Universal.dmg`** dùng chung cho cả máy Mac chip M và Intel.
-
-Bạn có thể kích hoạt thủ công trong tab **Actions → Build MASip Universal macOS → Run workflow**, hoặc push lên nhánh `main` / tag `v*`.
-Nếu có chứng chỉ Apple Developer, có thể thêm các GitHub Secrets tuỳ chọn: `APPLE_DEVELOPER_ID`, `APPLE_CERT_P12_BASE64`, `APPLE_CERT_PASSWORD`.
-
----
-
-## Cấu hình tổng đài Cloud Việt Nam
-
-1. Mở **Cài đặt → Tài khoản → Mẫu Cloud VN** để áp sẵn cấu hình tối ưu cho các tổng đài Cloud VN:
-   - Tách riêng `SIP Server`, `Domain`, và `Outbound Proxy`.
-   - Bật `rport` và `Allow IP Rewrite` (xử lý NAT văn phòng / 4G / VPN).
-   - `UDP Keep-Alive`: `20s`, `Register Refresh`: `180s`.
-   - Thứ tự codec mặc định: `PCMA/8000` → `PCMU/8000` → `opus/48000` → `G729/8000` → `G722/8000` → `GSM/8000` → `iLBC/8000`.
-2. Nếu tổng đài chặn `SIP REFER` khi chuyển máy, đổi mục **Chế độ chuyển máy** của tài khoản sang **Mã DTMF** (ví dụ `*2` hoặc `##`).
-3. Để bấm số trực tiếp từ trình duyệt/CRM (`tel:` / `sip:`), mở **FaceTime → Settings → Default for calls** và chọn **MASip**.
+Licensed under the **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE). Static third-party media/SIP dependencies include `pjproject` and `libbcg729`.

@@ -24,7 +24,7 @@ struct ActiveCallsView: View {
                         }
                     }
                 } label: {
-                    Label("Gộp Hội nghị (Conference)", systemImage: "person.3.fill")
+                    Label(container.t("Merge Conference", vi: "Gộp Hội nghị (Conference)"), systemImage: "person.3.fill")
                         .font(.system(size: 11.5, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -84,7 +84,7 @@ struct ActiveCallsView: View {
                     .foregroundStyle(statusInfo.color)
 
                 if call.isConsultationCall {
-                    Text("Tham vấn")
+                    Text(container.t("Consult", vi: "Tham vấn"))
                         .font(.system(size: 9.5, weight: .semibold))
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
@@ -136,7 +136,7 @@ struct ActiveCallsView: View {
                             }
                         }
                     } label: {
-                        Label("Nối máy A↔B", systemImage: "arrow.triangle.swap")
+                        Label(container.t("Complete Transfer", vi: "Nối máy A↔B"), systemImage: "arrow.triangle.swap")
                             .font(.system(size: 11, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 5)
@@ -161,7 +161,7 @@ struct ActiveCallsView: View {
                             }
                         }
                     } label: {
-                        Text("Hủy & Quay lại Khách")
+                        Text(container.t("Cancel & Return", vi: "Hủy & Quay lại Khách"))
                             .font(.system(size: 11, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 5)
@@ -191,7 +191,7 @@ struct ActiveCallsView: View {
         HStack(spacing: 5) {
             if call.state == .incoming {
                 lineButton(
-                    title: "Trả lời",
+                    title: container.t("Answer", vi: "Trả lời"),
                     systemImage: "phone.fill",
                     tint: .white,
                     background: .green
@@ -254,7 +254,7 @@ struct ActiveCallsView: View {
 
             if !call.isConsultationCall && (call.state == .confirmed || call.state == .localHold || call.state == .remoteHold) {
                 lineButton(
-                    title: "Chuyển",
+                    title: container.t("Transfer", vi: "Chuyển"),
                     systemImage: "arrow.uturn.right",
                     tint: .primary,
                     background: Color.primary.opacity(0.08)
@@ -314,19 +314,19 @@ struct ActiveCallsView: View {
     private func callStatusPresentation(for call: CallSession) -> (label: String, color: Color) {
         switch call.state {
         case .incoming:
-            return ("Đang đổ chuông", .blue)
+            return (container.t("Ringing", vi: "Đang đổ chuông"), .blue)
         case .calling:
-            return ("Đang gọi", .orange)
+            return (container.t("Calling", vi: "Đang gọi"), .orange)
         case .early:
-            return ("Đang đổ chuông", .orange)
+            return (container.t("Ringing", vi: "Đang đổ chuông"), .orange)
         case .confirmed:
-            return ("Đang nghe", .green)
+            return (container.t("Connected", vi: "Đang nghe"), .green)
         case .localHold:
-            return ("Giữ máy", .orange)
+            return (container.t("On Hold", vi: "Giữ máy"), .orange)
         case .remoteHold:
-            return ("Bên kia giữ", .purple)
+            return (container.t("Remote Hold", vi: "Bên kia giữ"), .purple)
         case .disconnected:
-            return ("Đã ngắt", .gray)
+            return (container.t("Ended", vi: "Đã ngắt"), .gray)
         }
     }
 
@@ -438,7 +438,7 @@ private struct TransferCallSheet: View {
         VStack(alignment: .leading, spacing: 11) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Chuyển cuộc gọi (Blind)")
+                    Text(container.t("Blind Transfer", vi: "Chuyển cuộc gọi (Blind)"))
                         .font(.headline)
                     Text(call.remoteName ?? call.remoteURI)
                         .font(.caption)
@@ -448,14 +448,14 @@ private struct TransferCallSheet: View {
 
                 Spacer()
 
-                Button("Đóng") {
+                Button(container.t("Close", vi: "Đóng")) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
             }
 
             HStack(spacing: 6) {
-                TextField("Nhập ID queue / máy nhánh tự do (VD: 105)", text: $targetInput)
+                TextField(container.t("Enter queue ID or extension (e.g. 105)", vi: "Nhập ID queue / máy nhánh tự do (VD: 105)"), text: $targetInput)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit {
                         if canSubmit {
@@ -482,7 +482,7 @@ private struct TransferCallSheet: View {
 
             if !filteredQueues.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Chuyển nhanh Queue")
+                    Text(container.t("Quick Queues", vi: "Chuyển nhanh Queue"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
 
@@ -514,7 +514,7 @@ private struct TransferCallSheet: View {
                                         targetInput = queue.id
                                         performBlindTransfer(target: queue.id)
                                     } label: {
-                                        Text("Chuyển")
+                                        Text(container.t("Send", vi: "Chuyển"))
                                             .font(.system(size: 10.5, weight: .semibold))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
@@ -550,7 +550,7 @@ private struct TransferCallSheet: View {
 
             if !filteredContacts.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Chọn nhanh từ danh bạ")
+                    Text(container.t("Contacts", vi: "Chọn nhanh từ danh bạ"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
 
@@ -595,7 +595,9 @@ private struct TransferCallSheet: View {
                             .controlSize(.small)
                             .tint(.white)
                     }
-                    Text(isSubmitting ? "Đang chuyển cuộc gọi..." : "Chuyển ngay (Blind Transfer)")
+                    Text(isSubmitting
+                        ? container.t("Transferring...", vi: "Đang chuyển cuộc gọi...")
+                        : container.t("Transfer Now (Blind)", vi: "Chuyển ngay (Blind Transfer)"))
                         .font(.system(size: 12.5, weight: .semibold))
                 }
                 .frame(maxWidth: .infinity)

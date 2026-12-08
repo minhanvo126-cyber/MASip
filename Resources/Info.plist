@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>vi</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>MASip</string>
 	<key>CFBundleExecutable</key>
@@ -50,11 +50,11 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
 	<key>NSContactsUsageDescription</key>
-	<string>MASip chỉ đọc danh bạ macOS khi bạn chủ động bấm nút đồng bộ để tìm kiếm và gọi nhanh khách hàng.</string>
+	<string>MASip only reads macOS Contacts when you explicitly click Sync Contacts to search and dial contacts.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>MASip cần quyền truy cập Microphone để thực hiện các cuộc gọi thoại SIP và ghi âm cuộc gọi khi bạn cho phép.</string>
+	<string>MASip needs access to your Microphone to make SIP voice calls and optionally record audio.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

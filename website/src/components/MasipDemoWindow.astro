@@ -1,0 +1,480 @@
+---
+// Authentic 330px-proportioned macOS MASip interactive simulator
+---
+
+<div class="relative mx-auto w-full max-w-[356px]" id="masip-demo-root">
+  <!-- Incoming Call HUD Panel (hidden until simulated) -->
+  <div
+    id="demo-incoming-panel"
+    class="pointer-events-none absolute -top-4 right-0 left-0 z-20 mx-2 translate-y-[-10px] rounded-2xl border border-slate-200/90 bg-white/95 p-3.5 opacity-0 shadow-xl backdrop-blur-md transition-all duration-200"
+    aria-hidden="true"
+  >
+    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500">
+      <span class="flex items-center gap-1.5">
+        <span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+        Incoming Call • Ext 101
+      </span>
+      <span class="font-mono text-[10px]">SIP UDP</span>
+    </div>
+    <div class="mt-1.5 text-sm font-bold text-slate-900">Sarah Nguyen</div>
+    <div class="font-mono text-xs text-slate-500">+1 (415) 890-4210</div>
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        id="demo-answer-incoming"
+        class="cursor-pointer rounded-lg bg-emerald-600 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+      >
+        Answer
+      </button>
+      <button
+        type="button"
+        id="demo-decline-incoming"
+        class="cursor-pointer rounded-lg bg-red-600 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+      >
+        Decline
+      </button>
+    </div>
+  </div>
+
+  <!-- macOS App Window -->
+  <div class="window-shadow overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <!-- Window Titlebar -->
+    <div class="flex items-center justify-between border-b border-slate-200/80 bg-slate-100/90 px-3.5 py-2">
+      <div class="flex items-center gap-1.5">
+        <span class="h-2.5 w-2.5 rounded-full bg-[#FF5F56]"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]"></span>
+        <span class="h-2.5 w-2.5 rounded-full bg-[#27C93F]"></span>
+      </div>
+      <span class="text-[11px] font-semibold text-slate-600">MASip</span>
+      <span class="font-mono text-[10px] text-slate-400">arm64</span>
+    </div>
+
+    <!-- Top Status & Quick Toggles -->
+    <div class="flex items-center justify-between gap-2 bg-slate-50/70 px-3 py-2">
+      <div class="flex items-center gap-2 rounded-lg bg-slate-900/5 px-2.5 py-1">
+        <span id="demo-status-dot" class="h-2 w-2 rounded-full bg-emerald-500"></span>
+        <div class="leading-tight">
+          <div class="text-[11px] font-semibold text-slate-900">Ext 101</div>
+          <div id="demo-status-label" class="text-[10px] text-slate-500">Online</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          id="demo-btn-aa"
+          class="cursor-pointer rounded-md bg-slate-900/5 px-2 py-1 text-[10px] font-bold text-slate-600 transition-colors"
+          title="Auto-Answer"
+        >
+          AA
+        </button>
+        <button
+          type="button"
+          id="demo-btn-dnd"
+          class="cursor-pointer rounded-md bg-slate-900/5 px-2 py-1 text-[10px] font-bold text-slate-600 transition-colors"
+          title="Do Not Disturb"
+        >
+          DND
+        </button>
+        <button
+          type="button"
+          id="demo-btn-pin"
+          class="cursor-pointer rounded-md bg-blue-600/10 px-2 py-1 text-[10px] font-bold text-blue-600 transition-colors"
+          title="Always on Top"
+        >
+          PIN
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="grid grid-cols-4 gap-1 border-y border-slate-200/80 bg-slate-50/50 px-2 py-1.5 text-center text-[10.5px] font-semibold">
+      <button type="button" data-demo-tab="dialpad" class="cursor-pointer rounded-lg bg-blue-600/12 py-1 text-blue-600">Dialpad</button>
+      <button type="button" data-demo-tab="history" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">History</button>
+      <button type="button" data-demo-tab="contacts" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">Contacts</button>
+      <button type="button" data-demo-tab="settings" class="cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5">Settings</button>
+    </div>
+
+    <!-- Tab Body -->
+    <div class="px-3.5 py-3">
+      <!-- Dialpad Tab -->
+      <div id="demo-tab-dialpad">
+        <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+          <input
+            id="demo-number-input"
+            type="text"
+            value="102"
+            aria-label="SIP Number Input"
+            class="w-full bg-transparent font-mono text-base font-semibold text-slate-900 outline-none"
+          />
+          <button
+            type="button"
+            id="demo-backspace"
+            class="ml-2 cursor-pointer rounded px-1.5 py-0.5 text-xs font-semibold text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
+            title="Delete"
+          >
+            ⌫
+          </button>
+        </div>
+
+        <div class="mt-2.5 grid grid-cols-3 gap-2">
+          {[
+            ['1', ' '],
+            ['2', 'ABC'],
+            ['3', 'DEF'],
+            ['4', 'GHI'],
+            ['5', 'JKL'],
+            ['6', 'MNO'],
+            ['7', 'PQRS'],
+            ['8', 'TUV'],
+            ['9', 'WXYZ'],
+            ['*', ''],
+            ['0', '+'],
+            ['#', ''],
+          ].map(([digit, sub]) => (
+            <button
+              type="button"
+              data-demo-key={digit}
+              class="flex h-11 cursor-pointer flex-col items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50/80 transition-colors hover:bg-slate-100 active:scale-[0.97]"
+            >
+              <span class="text-base leading-none font-semibold text-slate-900">{digit}</span>
+              <span class="mt-0.5 text-[8px] font-semibold tracking-wider text-slate-400">{sub || '\u00A0'}</span>
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          id="demo-call-btn"
+          class="mt-2.5 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:scale-[0.99]"
+        >
+          <span>Call</span>
+        </button>
+      </div>
+
+      <!-- History Tab -->
+      <div id="demo-tab-history" class="hidden space-y-2 py-1 text-xs">
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
+          <div>
+            <div class="font-semibold text-slate-900">Sarah Nguyen</div>
+            <div class="font-mono text-[10.5px] text-slate-500">Incoming • 03:42</div>
+          </div>
+          <span class="rounded bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">Answered</span>
+        </div>
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
+          <div>
+            <div class="font-semibold text-slate-900">Support Queue 200</div>
+            <div class="font-mono text-[10.5px] text-slate-500">Blind Transfer • 01:18</div>
+          </div>
+          <span class="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">.m4a</span>
+        </div>
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
+          <div>
+            <div class="font-semibold text-slate-900">+1 (415) 890-4210</div>
+            <div class="font-mono text-[10.5px] text-slate-500">14:15</div>
+          </div>
+          <span class="rounded bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700">Missed</span>
+        </div>
+      </div>
+
+      <!-- Contacts Tab -->
+      <div id="demo-tab-contacts" class="hidden space-y-2 py-1 text-xs">
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
+          <div>
+            <div class="font-semibold text-slate-900">Tech Support Queue</div>
+            <div class="font-mono text-[10.5px] text-slate-500">Ext 201</div>
+          </div>
+          <button type="button" data-quick-dial="201" class="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-semibold text-white">Call</button>
+        </div>
+        <div class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5">
+          <div>
+            <div class="font-semibold text-slate-900">Billing Desk</div>
+            <div class="font-mono text-[10.5px] text-slate-500">Ext 205</div>
+          </div>
+          <button type="button" data-quick-dial="205" class="cursor-pointer rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-semibold text-white">Call</button>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="demo-tab-settings" class="hidden space-y-2 py-1 text-[11px] text-slate-600">
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+          <div class="font-semibold text-slate-900">Audio Routing</div>
+          <div class="mt-1">Mic: MacBook Pro Microphone</div>
+          <div>Speaker: AirPods Pro (Voice)</div>
+          <div>Ring Device: MacBook Pro Speakers</div>
+        </div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5">
+          <div class="font-semibold text-slate-900">Codecs Enabled</div>
+          <div class="mt-1 font-mono text-[10.5px]">PCMA • PCMU • Opus/48k • G.729</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Call Card (hidden until call active) -->
+    <div id="demo-active-call" class="hidden border-t border-slate-200 bg-slate-50/80 px-3 py-2.5">
+      <div class="rounded-xl border border-emerald-500/30 bg-white p-2.5">
+        <div class="flex items-center justify-between text-[10.5px]">
+          <span class="flex items-center gap-1.5 font-semibold text-emerald-600">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            <span id="demo-call-state">Connected</span>
+          </span>
+          <span id="demo-call-timer" class="font-mono font-semibold text-slate-500">00:00</span>
+        </div>
+        <div id="demo-call-target" class="mt-1 text-sm font-bold text-slate-900">Ext 102</div>
+        <div class="mt-2 grid grid-cols-5 gap-1 text-[10px] font-semibold">
+          <button type="button" id="demo-call-hold" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Hold</button>
+          <button type="button" id="demo-call-mute" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Mute</button>
+          <button type="button" id="demo-call-rec" class="cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600">Rec</button>
+          <button type="button" id="demo-call-xfer" class="cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800">Transfer</button>
+          <button type="button" id="demo-call-end" class="cursor-pointer rounded-md bg-red-600 py-1.5 text-white">End</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proactive Mic & Speaker Bottom Sliders -->
+    <div class="space-y-2 border-t border-slate-200 bg-slate-50/90 px-3 py-2.5">
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="demo-proactive-mic"
+          class="w-12 cursor-pointer rounded-md bg-slate-900/8 py-1 text-[10.5px] font-semibold text-slate-800 transition-colors"
+        >
+          Mic
+        </button>
+        <input id="demo-mic-slider" type="range" min="0" max="200" value="100" class="masip-slider flex-1" aria-label="Microphone Gain" />
+        <span id="demo-mic-pct" class="w-9 text-right font-mono text-[10.5px] font-semibold text-slate-500">100%</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="demo-speaker-mute"
+          class="w-12 cursor-pointer rounded-md bg-slate-900/8 py-1 text-[10.5px] font-semibold text-slate-800 transition-colors"
+        >
+          Spk
+        </button>
+        <input id="demo-spk-slider" type="range" min="0" max="200" value="100" class="masip-slider flex-1" aria-label="Speaker Gain" />
+        <span id="demo-spk-pct" class="w-9 text-right font-mono text-[10.5px] font-semibold text-slate-500">100%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Controls below window -->
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+    <p class="text-[11.5px] text-[var(--muted)]" data-i18n="demo.caption">
+      Interactive preview — click keys, dial, or test an incoming call alert
+    </p>
+    <button
+      type="button"
+      id="demo-trigger-incoming"
+      class="cursor-pointer rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition-colors hover:bg-blue-100"
+      data-i18n="demo.testIncoming"
+    >
+      Simulate Incoming Call
+    </button>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const input = document.getElementById('demo-number-input');
+    const callBtn = document.getElementById('demo-call-btn');
+    const activeCallBox = document.getElementById('demo-active-call');
+    const callTargetEl = document.getElementById('demo-call-target');
+    const callStateEl = document.getElementById('demo-call-state');
+    const callTimerEl = document.getElementById('demo-call-timer');
+    const holdBtn = document.getElementById('demo-call-hold');
+    const muteBtn = document.getElementById('demo-call-mute');
+    const recBtn = document.getElementById('demo-call-rec');
+    const xferBtn = document.getElementById('demo-call-xfer');
+    const endBtn = document.getElementById('demo-call-end');
+    const micSlider = document.getElementById('demo-mic-slider');
+    const micPct = document.getElementById('demo-mic-pct');
+    const proactiveMicBtn = document.getElementById('demo-proactive-mic');
+    const spkSlider = document.getElementById('demo-spk-slider');
+    const spkPct = document.getElementById('demo-spk-pct');
+    const spkMuteBtn = document.getElementById('demo-speaker-mute');
+    const aaBtn = document.getElementById('demo-btn-aa');
+    const dndBtn = document.getElementById('demo-btn-dnd');
+    const dotEl = document.getElementById('demo-status-dot');
+    const statusLabel = document.getElementById('demo-status-label');
+    const incomingPanel = document.getElementById('demo-incoming-panel');
+    const triggerIncomingBtn = document.getElementById('demo-trigger-incoming');
+
+    let timerHandle = null;
+    let seconds = 0;
+    let isHeld = false;
+    let isMuted = false;
+    let isGlobalMuted = false;
+    let isSpkMuted = false;
+    let isRecording = false;
+    let isAA = false;
+    let isDND = false;
+
+    function renderMicUI() {
+      const val = Number(micSlider.value);
+      const effectiveMute = isGlobalMuted || isMuted || val === 0;
+      proactiveMicBtn.textContent = isGlobalMuted ? 'Off' : 'Mic';
+      proactiveMicBtn.className = isGlobalMuted
+        ? 'w-12 cursor-pointer rounded-md bg-red-600 py-1 text-[10.5px] font-semibold text-white transition-colors'
+        : 'w-12 cursor-pointer rounded-md bg-slate-900/8 py-1 text-[10.5px] font-semibold text-slate-800 transition-colors';
+      micPct.textContent = isGlobalMuted ? 'MUTE' : `${val}%`;
+      micPct.className = isGlobalMuted
+        ? 'w-9 text-right font-mono text-[10.5px] font-bold text-red-600'
+        : 'w-9 text-right font-mono text-[10.5px] font-semibold text-slate-500';
+      if (muteBtn) {
+        muteBtn.textContent = effectiveMute ? 'Unmute' : 'Mute';
+        muteBtn.className = effectiveMute
+          ? 'cursor-pointer rounded-md bg-red-600 py-1.5 text-white'
+          : 'cursor-pointer rounded-md bg-slate-100 py-1.5 text-slate-800';
+      }
+    }
+
+    function renderSpkUI() {
+      const val = Number(spkSlider.value);
+      spkMuteBtn.textContent = isSpkMuted ? 'Off' : 'Spk';
+      spkMuteBtn.className = isSpkMuted
+        ? 'w-12 cursor-pointer rounded-md bg-orange-500 py-1 text-[10.5px] font-semibold text-white transition-colors'
+        : 'w-12 cursor-pointer rounded-md bg-slate-900/8 py-1 text-[10.5px] font-semibold text-slate-800 transition-colors';
+      spkPct.textContent = isSpkMuted ? 'MUTE' : `${val}%`;
+      spkPct.className = isSpkMuted
+        ? 'w-9 text-right font-mono text-[10.5px] font-bold text-orange-600'
+        : 'w-9 text-right font-mono text-[10.5px] font-semibold text-slate-500';
+    }
+
+    function startCall(target) {
+      if (!target) return;
+      hideIncoming();
+      clearInterval(timerHandle);
+      seconds = 0;
+      isHeld = false;
+      isMuted = isGlobalMuted;
+      isRecording = false;
+      callTargetEl.textContent = target;
+      callStateEl.textContent = 'Connected';
+      callTimerEl.textContent = '00:00';
+      holdBtn.textContent = 'Hold';
+      recBtn.textContent = 'Rec';
+      recBtn.className = 'cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600';
+      activeCallBox.classList.remove('hidden');
+      renderMicUI();
+      timerHandle = setInterval(() => {
+        seconds += 1;
+        const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const s = String(seconds % 60).padStart(2, '0');
+        callTimerEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function endCall() {
+      clearInterval(timerHandle);
+      activeCallBox.classList.add('hidden');
+      isMuted = false;
+      renderMicUI();
+    }
+
+    function showIncoming() {
+      incomingPanel.classList.remove('pointer-events-none', 'opacity-0', 'translate-y-[-10px]');
+      incomingPanel.setAttribute('aria-hidden', 'false');
+    }
+
+    function hideIncoming() {
+      incomingPanel.classList.add('pointer-events-none', 'opacity-0', 'translate-y-[-10px]');
+      incomingPanel.setAttribute('aria-hidden', 'true');
+    }
+
+    document.querySelectorAll('[data-demo-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.value += btn.getAttribute('data-demo-key') || '';
+      });
+    });
+
+    document.getElementById('demo-backspace')?.addEventListener('click', () => {
+      input.value = input.value.slice(0, -1);
+    });
+
+    callBtn?.addEventListener('click', () => startCall(input.value.trim() || '102'));
+    endBtn?.addEventListener('click', endCall);
+
+    holdBtn?.addEventListener('click', () => {
+      isHeld = !isHeld;
+      holdBtn.textContent = isHeld ? 'Resume' : 'Hold';
+      callStateEl.textContent = isHeld ? 'On Hold' : 'Connected';
+    });
+
+    muteBtn?.addEventListener('click', () => {
+      if (isGlobalMuted) {
+        isGlobalMuted = false;
+        isMuted = false;
+      } else {
+        isMuted = !isMuted;
+      }
+      renderMicUI();
+    });
+
+    recBtn?.addEventListener('click', () => {
+      isRecording = !isRecording;
+      recBtn.textContent = isRecording ? 'REC●' : 'Rec';
+      recBtn.className = isRecording
+        ? 'cursor-pointer rounded-md bg-red-600 py-1.5 text-white'
+        : 'cursor-pointer rounded-md bg-red-50 py-1.5 text-red-600';
+    });
+
+    xferBtn?.addEventListener('click', () => {
+      callStateEl.textContent = 'Blind Transferred -> 200';
+      setTimeout(endCall, 1200);
+    });
+
+    proactiveMicBtn?.addEventListener('click', () => {
+      isGlobalMuted = !isGlobalMuted;
+      isMuted = isGlobalMuted;
+      renderMicUI();
+    });
+
+    micSlider?.addEventListener('input', renderMicUI);
+    spkMuteBtn?.addEventListener('click', () => {
+      isSpkMuted = !isSpkMuted;
+      renderSpkUI();
+    });
+    spkSlider?.addEventListener('input', renderSpkUI);
+
+    aaBtn?.addEventListener('click', () => {
+      isAA = !isAA;
+      aaBtn.className = isAA
+        ? 'cursor-pointer rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white transition-colors'
+        : 'cursor-pointer rounded-md bg-slate-900/5 px-2 py-1 text-[10px] font-bold text-slate-600 transition-colors';
+    });
+
+    dndBtn?.addEventListener('click', () => {
+      isDND = !isDND;
+      dndBtn.className = isDND
+        ? 'cursor-pointer rounded-md bg-purple-600 px-2 py-1 text-[10px] font-bold text-white transition-colors'
+        : 'cursor-pointer rounded-md bg-slate-900/5 px-2 py-1 text-[10px] font-bold text-slate-600 transition-colors';
+      dotEl.className = isDND ? 'h-2 w-2 rounded-full bg-purple-600' : 'h-2 w-2 rounded-full bg-emerald-500';
+      statusLabel.textContent = isDND ? 'DND (486)' : 'Online';
+    });
+
+    triggerIncomingBtn?.addEventListener('click', showIncoming);
+    document.getElementById('demo-answer-incoming')?.addEventListener('click', () => startCall('Sarah Nguyen'));
+    document.getElementById('demo-decline-incoming')?.addEventListener('click', hideIncoming);
+
+    document.querySelectorAll('[data-demo-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const target = tabBtn.getAttribute('data-demo-tab');
+        document.querySelectorAll('[data-demo-tab]').forEach((b) => {
+          b.className = b === tabBtn
+            ? 'cursor-pointer rounded-lg bg-blue-600/12 py-1 text-blue-600'
+            : 'cursor-pointer rounded-lg py-1 text-slate-500 hover:bg-slate-900/5';
+        });
+        ['dialpad', 'history', 'contacts', 'settings'].forEach((name) => {
+          const panel = document.getElementById(`demo-tab-${name}`);
+          if (panel) panel.classList.toggle('hidden', name !== target);
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-quick-dial]').forEach((btn) => {
+      btn.addEventListener('click', () => startCall(`Ext ${btn.getAttribute('data-quick-dial')}`));
+    });
+  })();
+</script>

@@ -1,0 +1,55 @@
+---
+import { siteConfig } from '../config/site';
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-white/85 backdrop-blur-md">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href="#" class="flex items-center gap-2.5 text-[var(--ink)] no-underline">
+      <img src="./app-icon.png" alt="MASip icon" width="32" height="32" class="h-8 w-8 rounded-lg shadow-xs" />
+      <span class="text-base font-bold tracking-tight">{siteConfig.appName}</span>
+      <span class="hidden rounded-md border border-[var(--border)] bg-[var(--canvas)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--muted)] sm:inline-block">
+        v{siteConfig.version}
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-6 text-sm font-medium text-[var(--muted)] md:flex">
+      <a href="#features" data-i18n="nav.features" class="transition-colors hover:text-[var(--ink)]">Features</a>
+      <a href="#compare" data-i18n="nav.compare" class="transition-colors hover:text-[var(--ink)]">Compare</a>
+      <a href="#install" data-i18n="nav.install" class="transition-colors hover:text-[var(--ink)]">Install</a>
+      <a href="#support" data-i18n="nav.support" class="transition-colors hover:text-[var(--ink)]">Support</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-lang-toggle
+        class="cursor-pointer rounded-lg border border-[var(--border)] bg-white px-2.5 py-1.5 font-mono text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        title="Switch English / Tiếng Việt"
+      >
+        VI
+      </button>
+
+      <a
+        href={siteConfig.githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-slate-50 sm:inline-flex"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+        </svg>
+        <span data-i18n="nav.github">GitHub</span>
+      </a>
+
+      <a
+        href={siteConfig.buyMeACoffeeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--coffee)] px-3 py-1.5 text-xs font-bold text-slate-950 shadow-xs transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      >
+        <span aria-hidden="true">☕</span>
+        <span data-i18n="nav.coffee">Buy Me a Coffee</span>
+      </a>
+    </div>
+  </div>
+</header>

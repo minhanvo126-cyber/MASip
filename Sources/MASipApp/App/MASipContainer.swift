@@ -11,15 +11,19 @@ public enum AppTab: Int, CaseIterable, Hashable, Sendable {
     case settings = 4
 
     public var title: String {
+        title(language: .vi)
+    }
+
+    public func title(language: AppLanguage) -> String {
         switch self {
         case .dialpad:
-            return "Bàn phím"
+            return L10n.t("Dialpad", vi: "Bàn phím", language: language)
         case .history:
-            return "Lịch sử"
+            return L10n.t("History", vi: "Lịch sử", language: language)
         case .contacts:
-            return "Danh bạ"
+            return L10n.t("Contacts", vi: "Danh bạ", language: language)
         case .settings:
-            return "Cài đặt"
+            return L10n.t("Settings", vi: "Cài đặt", language: language)
         }
     }
 
@@ -734,6 +738,7 @@ final class MASipContainer: ObservableObject {
                 call: session,
                 accountLabel: accountLabel,
                 isCallWaiting: hasOtherActiveCall,
+                language: self.settings.appLanguage,
                 onAnswer: { [weak self] callUUID in
                     Task { @MainActor [weak self] in
                         try? await self?.callManager.answer(callUUID: callUUID)

@@ -163,14 +163,13 @@ public struct QuickTransferQueue: Codable, Identifiable, Equatable, Hashable, Se
         self.name = name
     }
 
-    public static let defaultVXRQueues: [QuickTransferQueue] = [
-        QuickTransferQueue(id: "99001", name: "VXR Booking"),
-        QuickTransferQueue(id: "99006", name: "VXR Incident"),
-        QuickTransferQueue(id: "99003", name: "VXR Platform"),
-        QuickTransferQueue(id: "90071", name: "VXR Services"),
-        QuickTransferQueue(id: "90072", name: "VXR Goyolo"),
-        QuickTransferQueue(id: "90075", name: "VXR Booking BPO")
-    ]
+    public static let defaultQueues: [QuickTransferQueue] = []
+}
+
+public enum AppLanguage: String, Codable, CaseIterable, Sendable {
+    case system
+    case en
+    case vi
 }
 
 public struct AppSettings: Codable, Equatable, Sendable {
@@ -205,6 +204,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var codecOrder: [String]
     public var disabledCodecs: Set<String>
     public var quickTransferQueues: [QuickTransferQueue]
+    public var appLanguage: AppLanguage
     public var micLevel: Float
     public var speakerLevel: Float
 
@@ -221,7 +221,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         alwaysOnTop: Bool = false,
         codecOrder: [String] = AppSettings.defaultCodecOrder,
         disabledCodecs: Set<String> = [],
-        quickTransferQueues: [QuickTransferQueue] = QuickTransferQueue.defaultVXRQueues,
+        quickTransferQueues: [QuickTransferQueue] = QuickTransferQueue.defaultQueues,
+        appLanguage: AppLanguage = .system,
         micLevel: Float = 1.0,
         speakerLevel: Float = 1.0
     ) {
@@ -238,6 +239,7 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.codecOrder = codecOrder
         self.disabledCodecs = disabledCodecs
         self.quickTransferQueues = quickTransferQueues
+        self.appLanguage = appLanguage
         self.micLevel = micLevel
         self.speakerLevel = speakerLevel
     }
@@ -256,7 +258,8 @@ public struct AppSettings: Codable, Equatable, Sendable {
         alwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? false
         codecOrder = try c.decodeIfPresent([String].self, forKey: .codecOrder) ?? AppSettings.defaultCodecOrder
         disabledCodecs = try c.decodeIfPresent(Set<String>.self, forKey: .disabledCodecs) ?? []
-        quickTransferQueues = try c.decodeIfPresent([QuickTransferQueue].self, forKey: .quickTransferQueues) ?? QuickTransferQueue.defaultVXRQueues
+        quickTransferQueues = try c.decodeIfPresent([QuickTransferQueue].self, forKey: .quickTransferQueues) ?? QuickTransferQueue.defaultQueues
+        appLanguage = try c.decodeIfPresent(AppLanguage.self, forKey: .appLanguage) ?? .system
         micLevel = try c.decodeIfPresent(Float.self, forKey: .micLevel) ?? 1.0
         speakerLevel = try c.decodeIfPresent(Float.self, forKey: .speakerLevel) ?? 1.0
     }

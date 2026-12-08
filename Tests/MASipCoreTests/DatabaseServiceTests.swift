@@ -122,7 +122,7 @@ final class DatabaseServiceTests: XCTestCase {
         XCTAssertNil(try store.loadPassword(forAccountId: id))
     }
 
-    func testAppSettingsBackwardCompatibilityLoadsDefaultVXRQueues() throws {
+    func testAppSettingsBackwardCompatibilityDefaultsToEmptyQueuesAndSystemLanguage() throws {
         let legacyJSON = """
         {
             "autoRecordEnabled": true,
@@ -137,10 +137,9 @@ final class DatabaseServiceTests: XCTestCase {
         """
         let decoded = try JSONDecoder().decode(AppSettings.self, from: Data(legacyJSON.utf8))
         XCTAssertTrue(decoded.autoRecordEnabled)
-        XCTAssertEqual(decoded.quickTransferQueues.count, 6)
-        XCTAssertEqual(decoded.quickTransferQueues.first?.id, "99001")
-        XCTAssertEqual(decoded.quickTransferQueues.first?.name, "VXR Booking")
-        XCTAssertEqual(decoded.quickTransferQueues.last?.id, "90075")
-        XCTAssertEqual(decoded.quickTransferQueues.last?.name, "VXR Booking BPO")
+        XCTAssertTrue(decoded.quickTransferQueues.isEmpty)
+        XCTAssertEqual(decoded.appLanguage, .system)
+        XCTAssertEqual(decoded.micLevel, 1.0)
+        XCTAssertEqual(decoded.speakerLevel, 1.0)
     }
 }

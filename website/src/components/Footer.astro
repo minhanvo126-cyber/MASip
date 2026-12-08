@@ -1,0 +1,28 @@
+---
+import { siteConfig } from '../config/site';
+---
+
+<footer class="border-t border-[var(--border)] bg-[var(--canvas)] py-10">
+  <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:px-6">
+    <div class="flex items-center gap-3">
+      <img src="./app-icon.png" alt="MASip" width="24" height="24" class="h-6 w-6 rounded-md" />
+      <p data-i18n="footer.note">
+        Free open-source SIP softphone for macOS. Released under GNU GPLv3.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 font-semibold">
+      <a href={siteConfig.githubUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">GitHub</a>
+      <a href={siteConfig.releasesUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">Releases</a>
+      <a href={`${siteConfig.githubUrl}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--ink)]">GPLv3 License</a>
+      <a
+        href={siteConfig.buyMeACoffeeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-md bg-[var(--coffee)] px-2.5 py-1 text-slate-950"
+      >
+        ☕ Buy Me a Coffee
+      </a>
+    </div>
+  </div>
+</footer>

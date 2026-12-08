@@ -1,0 +1,51 @@
+---
+const rows = [
+  { key: 'compare.rowPrice', label: 'License & Cost', masip: 'Free (GPLv3)', zoiper: '$49.95 Pro upgrade', telephone: 'Free ($0)', linphone: 'Free (GPLv3)' },
+  { key: 'compare.rowUniversal', label: 'Apple Silicon + Intel Universal', masip: 'Native M1–M4 + Intel', zoiper: 'Yes', telephone: 'Yes', linphone: 'Yes (heavy Qt)' },
+  { key: 'compare.rowTransfer', label: 'Blind Transfer + Quick Queues', masip: 'Included + Queue Presets', zoiper: 'Paid Pro only', telephone: 'Basic REFER only', linphone: 'Included' },
+  { key: 'compare.rowRec', label: 'Two-way Call Recording (.m4a)', masip: 'Included (.m4a AAC)', zoiper: 'Paid Pro only', telephone: 'Not built-in', linphone: 'WAV/MKV' },
+  { key: 'compare.rowCodecs', label: 'G.729 & Opus Built-In', masip: 'Included (G.729 + Opus)', zoiper: 'G.729 Paid add-on', telephone: 'No G.729', linphone: 'External plugin' },
+  { key: 'compare.rowAutoAnswer', label: 'Auto-Answer (Header & Delay) + DND', masip: 'Included (Call-Info)', zoiper: 'Paid Pro only', telephone: 'No', linphone: 'Partial' },
+  { key: 'compare.rowMultiline', label: 'Multi-line & 3-Way Conference', masip: '8 lines + 3-Way', zoiper: 'Limited in Free', telephone: '1 line focused', linphone: 'Multi-call' },
+  { key: 'compare.rowAudio', label: 'Separate Mic / Speaker / Ring Devices', masip: 'Yes (3 CoreAudio)', zoiper: 'Yes', telephone: 'Basic', linphone: 'Yes' },
+  { key: 'compare.rowOpenSource', label: 'Auditable Open-Source Code', masip: 'Full GitHub Source', zoiper: 'Closed binary', telephone: 'MIT (older Obj-C)', linphone: 'Open Source' },
+];
+---
+
+<section id="compare" class="border-t border-[var(--border)] bg-white py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 data-i18n="compare.heading" class="text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+        Honest comparison with macOS alternatives
+      </h2>
+      <p data-i18n="compare.sub" class="mt-2.5 text-base text-[var(--muted)]">
+        Why MASip exists when Zoiper locks basic call-center tools behind paid upgrades.
+      </p>
+    </div>
+
+    <div class="mt-8 overflow-x-auto rounded-2xl border border-[var(--border)] bg-white shadow-xs">
+      <table class="w-full min-w-[680px] border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-[var(--border)] bg-[var(--canvas)] text-xs font-bold tracking-wide text-[var(--muted)]">
+            <th class="px-5 py-3.5" data-i18n="compare.colFeature">Capability</th>
+            <th class="bg-blue-50/70 px-5 py-3.5 text-blue-700">MASip</th>
+            <th class="px-5 py-3.5">Zoiper Free</th>
+            <th class="px-5 py-3.5">Telephone</th>
+            <th class="px-5 py-3.5">Linphone</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)]">
+          {rows.map((r) => (
+            <tr class="transition-colors hover:bg-slate-50/70">
+              <td class="px-5 py-3.5 font-medium text-[var(--ink)]" data-i18n={r.key}>{r.label}</td>
+              <td class="bg-blue-50/35 px-5 py-3.5 font-semibold text-emerald-700">{r.masip}</td>
+              <td class="px-5 py-3.5 text-[var(--muted)]">{r.zoiper}</td>
+              <td class="px-5 py-3.5 text-[var(--muted)]">{r.telephone}</td>
+              <td class="px-5 py-3.5 text-[var(--muted)]">{r.linphone}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

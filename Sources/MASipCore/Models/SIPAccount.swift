@@ -214,7 +214,7 @@ public struct SIPAccount: Codable, Identifiable, Equatable, Hashable, Sendable {
         return trimmed.isEmpty ? username : trimmed
     }
 
-    public static func cloudVNTemplate(
+    public static func cloudPBXTemplate(
         name: String,
         server: String,
         domain: String,
@@ -248,5 +248,14 @@ public struct SIPAccount: Codable, Identifiable, Equatable, Hashable, Sendable {
             isEnabled: true,
             isDefault: true
         )
+    }
+
+    public static func cloudVNTemplate(
+        name: String,
+        server: String,
+        domain: String,
+        username: String
+    ) -> SIPAccount {
+        cloudPBXTemplate(name: name, server: server, domain: domain, username: username)
     }
 }

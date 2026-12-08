@@ -230,9 +230,9 @@ struct CallHistoryView: View {
 
     private var filterAndSearchHeader: some View {
         VStack(spacing: 7) {
-            Picker("Lọc lịch sử", selection: $missedOnly) {
-                Text("Tất cả").tag(false)
-                Text("Cuộc gọi nhỡ").tag(true)
+            Picker(container.t("Filter history", vi: "Lọc lịch sử"), selection: $missedOnly) {
+                Text(container.t("All", vi: "Tất cả")).tag(false)
+                Text(container.t("Missed", vi: "Cuộc gọi nhỡ")).tag(true)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -242,7 +242,7 @@ struct CallHistoryView: View {
                     .font(.system(size: 11.5))
                     .foregroundStyle(.secondary)
 
-                TextField("Tìm tên, số ĐT hoặc ghi chú...", text: $searchQuery)
+                TextField(container.t("Search name, number, or note...", vi: "Tìm tên, số ĐT hoặc ghi chú..."), text: $searchQuery)
                     .textFieldStyle(.plain)
                     .font(.system(size: 12))
 
