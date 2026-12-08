@@ -11,7 +11,7 @@ public enum AppTab: Int, CaseIterable, Hashable, Sendable {
     case settings = 4
 
     public var title: String {
-        title(language: .vi)
+        title(language: CoreL10n.currentLanguage)
     }
 
     public func title(language: AppLanguage) -> String {
@@ -47,7 +47,10 @@ enum SystemContactsError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .permissionDenied:
-            return "Chưa được cấp quyền đọc Danh bạ macOS. Vui lòng bật trong System Settings → Privacy & Security → Contacts."
+            return CoreL10n.t(
+                "macOS Contacts permission is not granted. Enable it in System Settings -> Privacy & Security -> Contacts.",
+                vi: "Chưa được cấp quyền đọc Danh bạ macOS. Vui lòng bật trong System Settings → Privacy & Security → Contacts."
+            )
         }
     }
 }
@@ -112,6 +115,7 @@ final class MASipContainer: ObservableObject {
     }
 
     init() {
+        CoreL10n.setLanguage(.system)
         let (openedDB, dbWarning) = Self.openDatabaseWithFallback()
         self.database = openedDB
         self.keychain = KeychainService()
@@ -153,6 +157,7 @@ final class MASipContainer: ObservableObject {
         do {
             if let loadedSettings = try database?.loadSettings() {
                 settings = loadedSettings
+                CoreL10n.setLanguage(loadedSettings.appLanguage)
             }
         } catch {
             statusBannerMessage = error.localizedDescription
@@ -317,6 +322,7 @@ final class MASipContainer: ObservableObject {
         do {
             try database?.saveSettings(newSettings)
             settings = newSettings
+            CoreL10n.setLanguage(newSettings.appLanguage)
 
             audioDeviceManager.selectedInputUID = newSettings.selectedInputDeviceUID
             audioDeviceManager.selectedOutputUID = newSettings.selectedOutputDeviceUID
@@ -831,13 +837,13 @@ final class MASipContainer: ObservableObject {
             .appendingPathComponent("MASip", isDirectory: true)
             .appendingPathComponent("masip.sqlite")
         if let db = try? DatabaseService(path: tempURL.path) {
-            return (db, "Đang dùng cơ sở dữ liệu tạm vì không thể ghi vào Application Support.")
+            return (db, CoreL10n.t("Using temporary database because Application Support is not writable.", vi: "Đang dùng cơ sở dữ liệu tạm vì không thể ghi vào Application Support."))
         }
 
         if let memoryDB = try? DatabaseService(path: ":memory:") {
-            return (memoryDB, "Đang dùng cơ sở dữ liệu bộ nhớ tạm; dữ liệu sẽ không lưu sau khi thoát.")
+            return (memoryDB, CoreL10n.t("Using in-memory database; data will not persist after quit.", vi: "Đang dùng cơ sở dữ liệu bộ nhớ tạm; dữ liệu sẽ không lưu sau khi thoát."))
         }
 
-        return (nil, "Không thể khởi tạo cơ sở dữ liệu SQLite cục bộ.")
+        return (nil, CoreL10n.t("Unable to initialize local SQLite database.", vi: "Không thể khởi tạo cơ sở dữ liệu SQLite cục bộ."))
     }
 }

@@ -71,6 +71,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshAppearance() }
             .store(in: &cancellables)
+
+        container.$settings
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refreshAppearance() }
+            .store(in: &cancellables)
     }
 
     func refreshAppearance() {

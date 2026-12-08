@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://ma-sip.vercel.app"><img src="https://img.shields.io/badge/Website-ma--sip.vercel.app-0A66FF?style=flat" alt="Website" /></a>
-  <a href="https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Download-v1.0.0%20Universal%20DMG-059669?style=flat" alt="Download v1.0.0" /></a>
+  <a href="https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.1"><img src="https://img.shields.io/badge/Download-v1.0.1%20Universal%20DMG-059669?style=flat" alt="Download v1.0.1" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPLv3" /></a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Universal%20(arm64%20%2B%20x86__64)-black.svg" alt="macOS 13+ Universal" />
 </p>
@@ -33,7 +33,7 @@ Windows users have **MicroSIP** — lightweight, free, and reliable. On macOS, m
 
 ## Download & First-Launch Setup
 
-👉 **[Download MASip v1.0.0 (Universal DMG)](https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0)**  
+👉 **[Download MASip v1.0.1 (Universal DMG)](https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.1)**  
 🌐 **Project Website:** [https://ma-sip.vercel.app](https://ma-sip.vercel.app)
 
 1. Open `MASip-Universal.dmg` and drag `MASip.app` to `Applications`.
@@ -87,7 +87,7 @@ python3 scripts/mock_sip_server.py --host 127.0.0.1 --port 5060
 
 **MASip** là phần mềm gọi điện SIP mã nguồn mở miễn phí (giấy phép **GPLv3**) viết native cho macOS (hỗ trợ cả chip M1–M4 và Intel):
 
-- **Tải bản mới nhất (`v1.0.0`):** [GitHub Releases v1.0.0](https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0) | Website: [ma-sip.vercel.app](https://ma-sip.vercel.app)
+- **Tải bản mới nhất (`v1.0.1`):** [GitHub Releases v1.0.1](https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.1) | Website: [ma-sip.vercel.app](https://ma-sip.vercel.app)
 - **Nhẹ & Độc lập:** Đóng gói tĩnh `PJSIP 2.15.1`, `OpenSSL 3`, `Opus`, `G.729` — người dùng cuối chỉ cần tải `MASip-Universal.dmg` về dùng, không cần cài Homebrew.
 - **Đầy đủ tính năng CSKH:** Tối đa 8 line, Blind Transfer + Queue chuyển nhanh, DTMF fallback (`*2`/`##`), Auto-Answer, DND, Tắt Mic chủ động (`Cmd+M`), tách riêng Mic / Loa thoại / Loa chuông, ghi âm `.m4a` (`Cmd+Shift+R`), song ngữ **Anh – Việt** trong **Cài đặt → Hệ thống**.
 - **Ủng hộ dự án (quỹ chứng chỉ Apple Developer $99/năm):** Techcombank `3939392279` (`VO MINH AN`) hoặc ví Crypto BEP20 `0xED3bAfbfc73dfbbC5b7D0a3905d07e0f5769e646`.

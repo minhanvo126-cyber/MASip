@@ -146,7 +146,7 @@ export const translations = {
     'install.sub':
       'Until community donations fund the $99/year Apple Developer Notarization ID, macOS Sequoia displays a one-time Gatekeeper warning on unsigned open-source apps.',
     'install.step1Title': 'Drag MASip.app to Applications',
-    'install.step1Desc': 'Download MASip-Universal.dmg from GitHub Releases v1.0.0 and drop MASip.app onto the Applications shortcut.',
+    'install.step1Desc': 'Download MASip-Universal.dmg from GitHub Releases v1.0.1 and drop MASip.app onto the Applications shortcut.',
     'install.step2Title': 'Allow once on macOS Gatekeeper',
     'install.step2Desc':
       'If macOS says "MASip Not Opened", click Done, open System Settings -> Privacy & Security -> click Open Anyway — or run once in Terminal:',
@@ -193,7 +193,7 @@ export const translations = {
       'Any RFC 3261 PBX including Asterisk, FreePBX, Issabel, 3CX, FusionPBX, Yeastar, and hosted cloud PBXs over UDP, TCP, or TLS with SRTP.',
 
     'footer.note': 'Free open-source SIP softphone for macOS. Released under GNU GPLv3.',
-    'footer.releases': 'Releases v1.0.0',
+    'footer.releases': 'Releases v1.0.1',
     'footer.license': 'GPLv3 License',
     'footer.donate': 'Support / Donate',
   },
@@ -345,7 +345,7 @@ export const translations = {
     'install.sub':
       'Khi nguồn đóng góp từ cộng đồng chưa đủ chi phí chứng chỉ Apple Developer Notarization ($99/năm), macOS Sequoia sẽ hiện cảnh báo Gatekeeper một lần duy nhất ở lần mở đầu tiên.',
     'install.step1Title': 'Kéo MASip.app vào thư mục Applications',
-    'install.step1Desc': 'Tải MASip-Universal.dmg từ GitHub Releases v1.0.0, mở lên và kéo thả MASip.app vào thư mục Applications.',
+    'install.step1Desc': 'Tải MASip-Universal.dmg từ GitHub Releases v1.0.1, mở lên và kéo thả MASip.app vào thư mục Applications.',
     'install.step2Title': 'Cho phép mở lần đầu qua Gatekeeper',
     'install.step2Desc':
       'Nếu macOS báo "MASip Not Opened", bấm Done → vào Cài đặt hệ thống (System Settings) → Quyền riêng tư & Bảo mật → kéo xuống bấm Mở vẫn cho phép (Open Anyway) — hoặc chạy 1 lệnh Terminal:',
@@ -392,7 +392,7 @@ export const translations = {
       'Hoạt động với mọi tổng đài chuẩn RFC 3261 như Asterisk, FreePBX, Issabel, 3CX, FusionPBX, Yeastar và các tổng đài Cloud PBX qua UDP, TCP hoặc TLS kèm SRTP.',
 
     'footer.note': 'Phần mềm SIP mã nguồn mở miễn phí cho macOS. Phát hành theo giấy phép GNU GPLv3.',
-    'footer.releases': 'Bản phát hành v1.0.0',
+    'footer.releases': 'Bản phát hành v1.0.1',
     'footer.license': 'Giấy phép GPLv3',
     'footer.donate': 'Ủng hộ dự án',
   },
@@ -544,7 +544,7 @@ export const translations = {
     'install.sub':
       '在社区赞助筹齐每年 $99 美元的 Apple Developer 公证签名费用前，macOS Sequoia 首次打开未公证开源应用时会提示 Gatekeeper 安全确认。',
     'install.step1Title': '将 MASip.app 拖入 Applications',
-    'install.step1Desc': '从 GitHub Releases v1.0.0 下载 MASip-Universal.dmg，打开后将 MASip.app 拖入右侧 Applications 文件夹。',
+    'install.step1Desc': '从 GitHub Releases v1.0.1 下载 MASip-Universal.dmg，打开后将 MASip.app 拖入右侧 Applications 文件夹。',
     'install.step2Title': '首次运行放行 Gatekeeper',
     'install.step2Desc':
       '若系统提示 "MASip Not Opened"，请点击 Done，前往 系统设置 -> 隐私与安全性 -> 点击“仍要打开 (Open Anyway)”，或在终端运行一次：',
@@ -591,7 +591,7 @@ export const translations = {
       '兼容所有遵循 RFC 3261 的系统，包括 Asterisk、FreePBX、Issabel、3CX、FusionPBX、Yeastar 及各类云 PBX（支持 UDP / TCP / TLS + SRTP）。',
 
     'footer.note': '免费开源的 macOS 原生 SIP 软电话，遵循 GNU GPLv3 协议发布。',
-    'footer.releases': '版本发布 v1.0.0',
+    'footer.releases': '版本发布 v1.0.1',
     'footer.license': 'GPLv3 协议',
     'footer.donate': '赞助支持',
   },
@@ -743,7 +743,7 @@ export const translations = {
     'install.sub':
       '커뮤니티 후원으로 연 $99 Apple Developer 공증 인증서가 확보되기 전까지, macOS Sequoia에서는 첫 실행 시 Gatekeeper 확인이 한 번 표시됩니다.',
     'install.step1Title': 'MASip.app을 Applications로 드래그',
-    'install.step1Desc': 'GitHub Releases v1.0.0에서 MASip-Universal.dmg를 받아 연 뒤 MASip.app을 Applications 폴더로 옮기세요.',
+    'install.step1Desc': 'GitHub Releases v1.0.1에서 MASip-Universal.dmg를 받아 연 뒤 MASip.app을 Applications 폴더로 옮기세요.',
     'install.step2Title': 'macOS Gatekeeper 첫 실행 허용',
     'install.step2Desc':
       '"MASip Not Opened" 창이 뜨면 Done을 누른 뒤 시스템 설정 -> 개인정보 보호 및 보안 -> "확인 없이 열기 (Open Anyway)"를 클릭하거나 터미널에서 한 번 실행하세요:',
@@ -790,7 +790,7 @@ export const translations = {
       'Asterisk, FreePBX, Issabel, 3CX, FusionPBX, Yeastar 등 모든 RFC 3261 표준 PBX와 UDP, TCP, TLS + SRTP 환경에서 동작합니다.',
 
     'footer.note': 'macOS용 무료 오픈소스 SIP 소프트폰. GNU GPLv3 라이선스로 배포됩니다.',
-    'footer.releases': '릴리스 v1.0.0',
+    'footer.releases': '릴리스 v1.0.1',
     'footer.license': 'GPLv3 라이선스',
     'footer.donate': '후원하기',
   },

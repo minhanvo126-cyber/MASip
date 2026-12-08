@@ -3,19 +3,11 @@ import MASipCore
 
 enum L10n {
     nonisolated static func isVietnamese(_ language: AppLanguage) -> Bool {
-        switch language {
-        case .vi:
-            return true
-        case .en:
-            return false
-        case .system:
-            let preferred = Locale.preferredLanguages.first?.lowercased() ?? "en"
-            return preferred.hasPrefix("vi")
-        }
+        CoreL10n.isVietnamese(language)
     }
 
     nonisolated static func t(_ en: String, vi: String, language: AppLanguage) -> String {
-        isVietnamese(language) ? vi : en
+        CoreL10n.t(en, vi: vi, language: language)
     }
 }
 
@@ -25,10 +17,10 @@ extension MASipContainer {
     }
 
     var isVI: Bool {
-        L10n.isVietnamese(settings.appLanguage)
+        CoreL10n.isVietnamese(settings.appLanguage)
     }
 
     func t(_ en: String, vi: String) -> String {
-        isVI ? vi : en
+        CoreL10n.t(en, vi: vi, language: settings.appLanguage)
     }
 }

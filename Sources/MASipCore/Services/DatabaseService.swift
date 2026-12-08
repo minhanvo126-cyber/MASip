@@ -13,15 +13,15 @@ public enum DatabaseError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .openFailed(let path, let message):
-            return "Không thể mở cơ sở dữ liệu tại '\(path)': \(message)"
+            return CoreL10n.t("Unable to open database at '\(path)': \(message)", vi: "Không thể mở cơ sở dữ liệu tại '\(path)': \(message)")
         case .prepareFailed(let message):
-            return "Lỗi chuẩn bị câu lệnh SQLite: \(message)"
+            return CoreL10n.t("SQLite prepare statement error: \(message)", vi: "Lỗi chuẩn bị câu lệnh SQLite: \(message)")
         case .executionFailed(let message):
-            return "Lỗi thực thi câu lệnh SQLite: \(message)"
+            return CoreL10n.t("SQLite execution error: \(message)", vi: "Lỗi thực thi câu lệnh SQLite: \(message)")
         case .encodingFailed:
-            return "Không thể mã hóa dữ liệu sang JSON để lưu trữ."
+            return CoreL10n.t("Unable to encode data to JSON for storage.", vi: "Không thể mã hóa dữ liệu sang JSON để lưu trữ.")
         case .decodingFailed(let message):
-            return "Không thể giải mã dữ liệu từ cơ sở dữ liệu: \(message)"
+            return CoreL10n.t("Unable to decode data from database: \(message)", vi: "Không thể giải mã dữ liệu từ cơ sở dữ liệu: \(message)")
         }
     }
 }
@@ -138,7 +138,7 @@ public final class DatabaseService: @unchecked Sendable {
                 if step == SQLITE_ROW {
                     let json = columnString(stmt, index: 0)
                     guard let data = json.data(using: .utf8) else {
-                        throw DatabaseError.decodingFailed(message: "Dữ liệu tài khoản không phải UTF-8.")
+                        throw DatabaseError.decodingFailed(message: CoreL10n.t("Account payload is not valid UTF-8.", vi: "Dữ liệu tài khoản không phải UTF-8."))
                     }
                     do {
                         accounts.append(try decoder.decode(SIPAccount.self, from: data))
@@ -307,7 +307,7 @@ public final class DatabaseService: @unchecked Sendable {
                           let accountId = UUID(uuidString: accountIdString),
                           let direction = CallDirection(rawValue: directionRaw),
                           let outcome = CallOutcome(rawValue: outcomeRaw) else {
-                        throw DatabaseError.decodingFailed(message: "Bản ghi lịch sử cuộc gọi không hợp lệ.")
+                        throw DatabaseError.decodingFailed(message: CoreL10n.t("Invalid call log entry.", vi: "Bản ghi lịch sử cuộc gọi không hợp lệ."))
                     }
 
                     let entry = CallLogEntry(
@@ -432,7 +432,7 @@ public final class DatabaseService: @unchecked Sendable {
                 if step == SQLITE_ROW {
                     let idString = columnString(stmt, index: 0)
                     guard let id = UUID(uuidString: idString) else {
-                        throw DatabaseError.decodingFailed(message: "UUID liên hệ không hợp lệ.")
+                        throw DatabaseError.decodingFailed(message: CoreL10n.t("Invalid contact UUID.", vi: "UUID liên hệ không hợp lệ."))
                     }
 
                     let entry = ContactEntry(
@@ -529,7 +529,7 @@ public final class DatabaseService: @unchecked Sendable {
             if step == SQLITE_ROW {
                 let json = columnString(stmt, index: 0)
                 guard let data = json.data(using: .utf8) else {
-                    throw DatabaseError.decodingFailed(message: "Dữ liệu cài đặt không phải UTF-8.")
+                    throw DatabaseError.decodingFailed(message: CoreL10n.t("Settings payload is not valid UTF-8.", vi: "Dữ liệu cài đặt không phải UTF-8."))
                 }
                 do {
                     return try decoder.decode(AppSettings.self, from: data)

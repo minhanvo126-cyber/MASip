@@ -8,11 +8,11 @@ public enum CSVContactCodecError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .emptyInput:
-            return "Tệp CSV rỗng."
+            return CoreL10n.t("CSV file is empty.", vi: "Tệp CSV rỗng.")
         case .missingRequiredColumns:
-            return "Tệp CSV thiếu cột Tên (Name) hoặc Số điện thoại (Number)."
+            return CoreL10n.t("CSV file is missing required Name or Number column.", vi: "Tệp CSV thiếu cột Tên (Name) hoặc Số điện thoại (Number).")
         case .malformedCSV(let line):
-            return "Định dạng CSV không hợp lệ ở dòng \(line) (thiếu dấu ngoặc kép đóng)."
+            return CoreL10n.t("Invalid CSV syntax on line \(line) (unclosed quotes).", vi: "Định dạng CSV không hợp lệ ở dòng \(line) (thiếu dấu ngoặc kép đóng).")
         }
     }
 }

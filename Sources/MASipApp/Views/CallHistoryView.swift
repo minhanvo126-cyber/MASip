@@ -29,7 +29,7 @@ final class RecordingPlaybackController: NSObject, ObservableObject, AVAudioPlay
                     isPlaying = true
                     startTimer()
                 } else {
-                    errorMessage = "Không thể tiếp tục phát tệp ghi âm."
+                    errorMessage = CoreL10n.t("Unable to resume recording playback.", vi: "Không thể tiếp tục phát tệp ghi âm.")
                 }
             }
             return
@@ -71,7 +71,7 @@ final class RecordingPlaybackController: NSObject, ObservableObject, AVAudioPlay
 
     nonisolated func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
         let failedPath = player.url?.path
-        let message = error?.localizedDescription ?? "Lỗi giải mã tệp ghi âm."
+        let message = error?.localizedDescription ?? CoreL10n.t("Audio recording decoding error.", vi: "Lỗi giải mã tệp ghi âm.")
         Task { @MainActor [weak self] in
             guard let self,
                   let activePath = self.activeRecordingPath,
@@ -91,7 +91,7 @@ final class RecordingPlaybackController: NSObject, ObservableObject, AVAudioPlay
 
         let fileURL = URL(fileURLWithPath: path)
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
-            errorMessage = "Tệp ghi âm không còn tồn tại."
+            errorMessage = CoreL10n.t("Recording file no longer exists.", vi: "Tệp ghi âm không còn tồn tại.")
             return
         }
 
@@ -101,7 +101,7 @@ final class RecordingPlaybackController: NSObject, ObservableObject, AVAudioPlay
             newPlayer.prepareToPlay()
 
             guard newPlayer.play() else {
-                errorMessage = "Không thể phát tệp ghi âm."
+                errorMessage = CoreL10n.t("Unable to play recording file.", vi: "Không thể phát tệp ghi âm.")
                 return
             }
 
@@ -112,7 +112,7 @@ final class RecordingPlaybackController: NSObject, ObservableObject, AVAudioPlay
             isPlaying = true
             startTimer()
         } catch {
-            errorMessage = "Không thể mở ghi âm: \(error.localizedDescription)"
+            errorMessage = CoreL10n.t("Unable to open recording: \(error.localizedDescription)", vi: "Không thể mở ghi âm: \(error.localizedDescription)")
         }
     }
 
@@ -220,7 +220,7 @@ struct CallHistoryView: View {
             container.reloadCallLogs(missedOnly: missedOnly, search: newValue)
         }
         .sheet(item: $editingNoteEntry) { entry in
-            CallNoteEditorSheet(entry: entry) { updatedNote in
+            CallNoteEditorSheet(entry: entry, language: container.appLanguage) { updatedNote in
                 container.updateCallNote(callId: entry.id, note: updatedNote)
             }
         }
@@ -255,7 +255,7 @@ struct CallHistoryView: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(SnappyButtonStyle())
-                    .help("Xóa từ khóa")
+                    .help(container.t("Clear search", vi: "Xóa từ khóa"))
                 }
             }
             .padding(.horizontal, 8)
@@ -280,10 +280,12 @@ struct CallHistoryView: View {
             Image(systemName: missedOnly ? "phone.down.circle" : "clock.badge.questionmark")
                 .font(.system(size: 28))
                 .foregroundStyle(.secondary)
-            Text(missedOnly ? "Không có cuộc gọi nhỡ" : "Chưa có lịch sử cuộc gọi")
+            Text(missedOnly ? container.t("No missed calls", vi: "Không có cuộc gọi nhỡ") : container.t("No call history yet", vi: "Chưa có lịch sử cuộc gọi"))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
-            Text(searchQuery.isEmpty ? "Các cuộc gọi đến và gọi đi sẽ tự động lưu tại đây." : "Không tìm thấy kết quả khớp với \"\(searchQuery)\".")
+            Text(searchQuery.isEmpty
+                ? container.t("Incoming and outgoing calls will appear here automatically.", vi: "Các cuộc gọi đến và gọi đi sẽ tự động lưu tại đây.")
+                : container.t("No calls match \"\(searchQuery)\".", vi: "Không tìm thấy kết quả khớp với \"\(searchQuery)\"."))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -412,7 +414,7 @@ struct CallHistoryView: View {
                     .background(Circle().fill(Color.green))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Gọi lại \(dialNumber)")
+            .help(container.t("Call back \(dialNumber)", vi: "Gọi lại \(dialNumber)"))
 
             Button {
                 editingNoteEntry = entry
@@ -424,7 +426,7 @@ struct CallHistoryView: View {
                     .background(Circle().fill(Color.primary.opacity(0.07)))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Sửa ghi chú")
+            .help(container.t("Edit note", vi: "Sửa ghi chú"))
 
             Button {
                 copyNumber(dialNumber, logId: entry.id)
@@ -436,7 +438,7 @@ struct CallHistoryView: View {
                     .background(Circle().fill(Color.primary.opacity(0.07)))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Copy số")
+            .help(container.t("Copy number", vi: "Copy số"))
 
             Button {
                 if let recPath = entry.recordingPath,
@@ -452,7 +454,7 @@ struct CallHistoryView: View {
                     .background(Circle().fill(Color.red.opacity(0.1)))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Xóa dòng lịch sử")
+            .help(container.t("Delete entry", vi: "Xóa dòng lịch sử"))
         }
     }
 
@@ -473,7 +475,7 @@ struct CallHistoryView: View {
                     .background(Circle().fill(Color.accentColor))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help(isPlaying ? "Tạm dừng ghi âm" : "Nghe lại ghi âm")
+            .help(isPlaying ? container.t("Pause recording", vi: "Tạm dừng ghi âm") : container.t("Play recording", vi: "Nghe lại ghi âm"))
 
             if isCurrent {
                 Slider(
@@ -508,7 +510,7 @@ struct CallHistoryView: View {
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.06)))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Mở trong Finder")
+            .help(container.t("Reveal in Finder", vi: "Mở trong Finder"))
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 5)
@@ -615,22 +617,28 @@ struct CallHistoryView: View {
 @MainActor
 private struct CallNoteEditorSheet: View {
     let entry: CallLogEntry
+    let language: AppLanguage
     let onSave: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var noteText: String
 
-    init(entry: CallLogEntry, onSave: @escaping (String) -> Void) {
+    init(entry: CallLogEntry, language: AppLanguage = .system, onSave: @escaping (String) -> Void) {
         self.entry = entry
+        self.language = language
         self.onSave = onSave
         self._noteText = State(initialValue: entry.note)
+    }
+
+    private func t(_ en: String, vi: String) -> String {
+        L10n.t(en, vi: vi, language: language)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Ghi chú cuộc gọi")
+                    Text(t("Call Note", vi: "Ghi chú cuộc gọi"))
                         .font(.headline)
                     Text(entry.remoteName ?? entry.remoteURI)
                         .font(.caption)
@@ -638,7 +646,7 @@ private struct CallNoteEditorSheet: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                Button("Đóng") {
+                Button(t("Close", vi: "Đóng")) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -658,7 +666,7 @@ private struct CallNoteEditorSheet: View {
                 )
 
             HStack {
-                Button("Xóa ghi chú") {
+                Button(t("Clear", vi: "Xóa ghi chú")) {
                     noteText = ""
                 }
                 .buttonStyle(.bordered)
@@ -666,12 +674,12 @@ private struct CallNoteEditorSheet: View {
 
                 Spacer()
 
-                Button("Hủy") {
+                Button(t("Cancel", vi: "Hủy")) {
                     dismiss()
                 }
                 .buttonStyle(.bordered)
 
-                Button("Lưu ghi chú") {
+                Button(t("Save", vi: "Lưu ghi chú")) {
                     onSave(noteText.trimmingCharacters(in: .whitespacesAndNewlines))
                     dismiss()
                 }

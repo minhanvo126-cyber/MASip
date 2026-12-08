@@ -6,7 +6,10 @@ public enum DialPlanError: Error, Equatable, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .emptyNumber:
-            return "Số điện thoại hoặc SIP URI không hợp lệ hoặc đang trống."
+            return CoreL10n.t(
+                "Phone number or SIP URI is invalid or empty.",
+                vi: "Số điện thoại hoặc SIP URI không hợp lệ hoặc đang trống."
+            )
         }
     }
 }

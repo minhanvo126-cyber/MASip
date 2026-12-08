@@ -27,11 +27,11 @@ public enum ConfigBackupError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .unsupportedVersion(let version):
-            return "Phiên bản tệp sao lưu (\(version)) không được hỗ trợ."
+            return CoreL10n.t("Backup file version (\(version)) is not supported.", vi: "Phiên bản tệp sao lưu (\(version)) không được hỗ trợ.")
         case .invalidJSON:
-            return "Tệp sao lưu JSON không hợp lệ hoặc bị hỏng."
+            return CoreL10n.t("Backup JSON file is invalid or corrupted.", vi: "Tệp sao lưu JSON không hợp lệ hoặc bị hỏng.")
         case .sensitiveDataDetected:
-            return "Phát hiện trường dữ liệu nhạy cảm trong cấu hình xuất ra."
+            return CoreL10n.t("Sensitive credential fields detected in exported config.", vi: "Phát hiện trường dữ liệu nhạy cảm trong cấu hình xuất ra.")
         }
     }
 }

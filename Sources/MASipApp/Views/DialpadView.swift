@@ -140,7 +140,7 @@ struct DialpadView: View {
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.06)))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Chèn dấu +")
+            .help(container.t("Insert +", vi: "Chèn dấu +"))
 
             if !container.dialInput.isEmpty {
                 Button {
@@ -291,13 +291,15 @@ struct DialpadView: View {
         .buttonStyle(SnappyButtonStyle())
         .contextMenu {
             if item.primary == "0" {
-                Button("Nhập +") {
+                Button(container.t("Insert +", vi: "Nhập +")) {
                     handleKeypadPress("+")
                 }
             }
         }
-        .help(item.primary == "0" ? "Bấm để nhập 0 (dùng nút + bên trên để nhập +)" : "Phím \(item.primary)")
-        .accessibilityLabel(item.primary == "0" ? "0 hoặc cộng" : item.primary)
+        .help(item.primary == "0"
+            ? container.t("Click for 0 (use + button above for +)", vi: "Bấm để nhập 0 (dùng nút + bên trên để nhập +)")
+            : container.t("Key \(item.primary)", vi: "Phím \(item.primary)"))
+        .accessibilityLabel(item.primary == "0" ? container.t("0 or plus", vi: "0 hoặc cộng") : item.primary)
     }
 
     // MARK: - Call Button
@@ -339,7 +341,7 @@ struct DialpadView: View {
     private func handleKeypadPress(_ character: Character) {
         if let active = confirmedCall {
             container.dialInput.append(character)
-            dtmfFeedbackText = "Đã gửi DTMF: \(character)"
+            dtmfFeedbackText = container.t("Sent DTMF: \(character)", vi: "Đã gửi DTMF: \(character)")
             Task { @MainActor in
                 do {
                     try await container.callManager.sendDTMF(digit: character, callUUID: active.uuid)

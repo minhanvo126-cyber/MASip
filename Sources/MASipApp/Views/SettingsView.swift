@@ -12,16 +12,7 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     var title: String {
-        switch self {
-        case .accounts:
-            return "Tài khoản"
-        case .audio:
-            return "Âm thanh"
-        case .recording:
-            return "Ghi âm"
-        case .system:
-            return "Hệ thống"
-        }
+        title(language: CoreL10n.currentLanguage)
     }
 
     func title(language: AppLanguage) -> String {
@@ -112,7 +103,7 @@ struct SettingsView: View {
             HStack(spacing: 6) {
                 Button {
                     let blank = SIPAccount(
-                        name: "Tài khoản mới",
+                        name: container.t("New Account", vi: "Tài khoản mới"),
                         sipServer: "",
                         username: "",
                         isEnabled: true,
@@ -324,7 +315,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.mini)
-                    .help("Xóa tài khoản")
+                    .help(container.t("Delete account", vi: "Xóa tài khoản"))
                 }
             }
         }
@@ -351,7 +342,7 @@ struct SettingsView: View {
                                 .font(.system(size: 11))
                         }
                         .buttonStyle(.borderless)
-                        .help("Làm mới danh sách thiết bị âm thanh")
+                        .help(container.t("Refresh audio devices", vi: "Làm mới danh sách thiết bị âm thanh"))
                     }
 
                     audioDevicePicker(
@@ -496,13 +487,13 @@ struct SettingsView: View {
                 .foregroundStyle(.secondary)
 
             Picker(title, selection: selection) {
-                Text("Theo mặc định hệ thống").tag(String?.none)
+                Text(container.t("System Default", vi: "Theo mặc định hệ thống")).tag(String?.none)
                 ForEach(devices) { device in
                     Text(device.name).tag(Optional(device.uid))
                 }
                 if let saved = selection.wrappedValue,
                    !devices.contains(where: { $0.uid == saved }) {
-                    Text("Thiết bị đã ngắt kết nối").tag(Optional(saved))
+                    Text(container.t("Disconnected device", vi: "Thiết bị đã ngắt kết nối")).tag(Optional(saved))
                 }
             }
             .labelsHidden()
@@ -556,7 +547,7 @@ struct SettingsView: View {
             .buttonStyle(.bordered)
             .controlSize(.mini)
             .disabled(index == 0)
-            .help("Tăng ưu tiên")
+            .help(container.t("Move up", vi: "Tăng ưu tiên"))
 
             Button {
                 moveCodec(at: index, direction: 1, currentOrder: orderedCodecs)
@@ -568,7 +559,7 @@ struct SettingsView: View {
             .buttonStyle(.bordered)
             .controlSize(.mini)
             .disabled(index >= total - 1)
-            .help("Giảm ưu tiên")
+            .help(container.t("Move down", vi: "Giảm ưu tiên"))
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
@@ -588,7 +579,7 @@ struct SettingsView: View {
         return VStack(alignment: .leading, spacing: 10) {
             cardContainer {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Tùy chọn ghi âm cuộc gọi", systemImage: "record.circle")
+                    Label(container.t("Call Recording Options", vi: "Tùy chọn ghi âm cuộc gọi"), systemImage: "record.circle")
                         .font(.system(size: 12, weight: .semibold))
 
                     Toggle(
@@ -732,10 +723,10 @@ struct SettingsView: View {
 
             cardContainer {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("Sao lưu & Khôi phục cấu hình", systemImage: "externaldrive.badge.icloud")
+                    Label(container.t("Backup & Restore Configuration", vi: "Sao lưu & Khôi phục cấu hình"), systemImage: "externaldrive.badge.icloud")
                         .font(.system(size: 12, weight: .semibold))
 
-                    Text("Lưu ý bảo mật: Tệp JSON xuất ra chỉ chứa thông số tài khoản SIP và cài đặt hệ thống, tuyệt đối KHÔNG bao gồm mật khẩu Keychain.")
+                    Text(container.t("Security note: Exported JSON includes SIP account parameters and app preferences only — Keychain passwords are NEVER exported.", vi: "Lưu ý bảo mật: Tệp JSON xuất ra chỉ chứa thông số tài khoản SIP và cài đặt hệ thống, tuyệt đối KHÔNG bao gồm mật khẩu Keychain."))
                         .font(.system(size: 10.5))
                         .foregroundStyle(.secondary)
 
@@ -743,7 +734,7 @@ struct SettingsView: View {
                         Button {
                             exportBackupJSON()
                         } label: {
-                            Label("Export JSON", systemImage: "square.and.arrow.up")
+                            Label(container.t("Export JSON", vi: "Xuất JSON"), systemImage: "square.and.arrow.up")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -752,7 +743,7 @@ struct SettingsView: View {
                         Button {
                             importBackupJSON()
                         } label: {
-                            Label("Import JSON", systemImage: "square.and.arrow.down")
+                            Label(container.t("Import JSON", vi: "Nhập JSON"), systemImage: "square.and.arrow.down")
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
@@ -838,7 +829,7 @@ struct SettingsView: View {
     private var ringtoneDisplayName: String {
         guard let raw = container.settings.customRingtonePath?.trimmingCharacters(in: .whitespacesAndNewlines),
               !raw.isEmpty else {
-            return "Nhạc chuông mặc định của MASip"
+            return container.t("Default MASip Ringtone", vi: "Nhạc chuông mặc định của MASip")
         }
         return URL(fileURLWithPath: raw).lastPathComponent
     }
@@ -884,7 +875,7 @@ struct SettingsView: View {
 
     private func registrationStatusPresentation(for account: SIPAccount) -> (color: Color, label: String) {
         guard account.isEnabled else {
-            return (.gray, "Đã tắt")
+            return (.gray, container.t("Disabled", vi: "Đã tắt"))
         }
         let state = container.callManager.registrationStates[account.id] ?? .idle
         switch state {
@@ -920,7 +911,7 @@ struct SettingsView: View {
 
     private func selectCustomRingtone() {
         let panel = NSOpenPanel()
-        panel.title = "Chọn file nhạc chuông"
+        panel.title = container.t("Choose Ringtone File", vi: "Chọn file nhạc chuông")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -967,7 +958,7 @@ struct SettingsView: View {
 
     private func chooseRecordingsDirectory() {
         let panel = NSOpenPanel()
-        panel.title = "Chọn thư mục lưu file ghi âm"
+        panel.title = container.t("Choose Recordings Folder", vi: "Chọn thư mục lưu file ghi âm")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -989,7 +980,7 @@ struct SettingsView: View {
 
     private func exportBackupJSON() {
         let panel = NSSavePanel()
-        panel.title = "Export cấu hình MASip (JSON)"
+        panel.title = container.t("Export MASip Configuration (JSON)", vi: "Export cấu hình MASip (JSON)")
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "MASip-Config-Backup.json"
         panel.canCreateDirectories = true
@@ -1001,7 +992,7 @@ struct SettingsView: View {
         do {
             let data = try container.exportBackupJSON()
             try data.write(to: url, options: .atomic)
-            feedbackMessage = ("Đã xuất cấu hình JSON thành công (không bao gồm mật khẩu).", false)
+            feedbackMessage = (container.t("Configuration exported successfully (passwords excluded).", vi: "Đã xuất cấu hình JSON thành công (không bao gồm mật khẩu)."), false)
         } catch {
             feedbackMessage = (error.localizedDescription, true)
         }
@@ -1009,7 +1000,7 @@ struct SettingsView: View {
 
     private func importBackupJSON() {
         let panel = NSOpenPanel()
-        panel.title = "Import cấu hình MASip (JSON)"
+        panel.title = container.t("Import MASip Configuration (JSON)", vi: "Import cấu hình MASip (JSON)")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -1023,7 +1014,7 @@ struct SettingsView: View {
             do {
                 let data = try Data(contentsOf: url)
                 try await container.importBackupJSON(data)
-                feedbackMessage = ("Đã khôi phục cấu hình JSON. Vui lòng nhập lại mật khẩu cho các tài khoản mới nếu cần.", false)
+                feedbackMessage = (container.t("Configuration imported. Re-enter SIP passwords for restored accounts if needed.", vi: "Đã khôi phục cấu hình JSON. Vui lòng nhập lại mật khẩu cho các tài khoản mới nếu cần."), false)
             } catch {
                 feedbackMessage = (error.localizedDescription, true)
             }
@@ -1128,10 +1119,10 @@ private struct AccountEditorSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(isNew ? "Thêm tài khoản SIP" : "Cấu hình tài khoản SIP")
+                Text(isNew ? container.t("Add SIP Account", vi: "Thêm tài khoản SIP") : container.t("Configure SIP Account", vi: "Cấu hình tài khoản SIP"))
                     .font(.headline)
                 Spacer()
-                Button("Đóng") {
+                Button(container.t("Close", vi: "Đóng")) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -1143,24 +1134,24 @@ private struct AccountEditorSheet: View {
 
             ScrollView(.vertical, showsIndicators: true) {
                 VStack(alignment: .leading, spacing: 12) {
-                    formSection("Thông tin kết nối cơ bản") {
-                        textInputRow("Tên tài khoản *", placeholder: "VD: Tổng đài CSKH", text: $name)
-                        textInputRow("SIP Server *", placeholder: "pbx.congty.vn hoặc ip:5060", text: $sipServer)
-                        textInputRow("Outbound Proxy", placeholder: "Để trống nếu không dùng", text: $outboundProxy)
-                        textInputRow("Domain / Realm", placeholder: "Để trống sẽ tự lấy theo SIP Server", text: $domain)
-                        textInputRow("Username / Extension *", placeholder: "VD: 101", text: $username)
-                        textInputRow("Auth Login", placeholder: "Để trống nếu trùng Username", text: $authLogin)
+                    formSection(container.t("Connection Details", vi: "Thông tin kết nối cơ bản")) {
+                        textInputRow(container.t("Account Name *", vi: "Tên tài khoản *"), placeholder: container.t("e.g. Support Line", vi: "VD: Tổng đài CSKH"), text: $name)
+                        textInputRow("SIP Server *", placeholder: container.t("pbx.example.com or ip:5060", vi: "pbx.congty.vn hoặc ip:5060"), text: $sipServer)
+                        textInputRow("Outbound Proxy", placeholder: container.t("Leave empty if unused", vi: "Để trống nếu không dùng"), text: $outboundProxy)
+                        textInputRow("Domain / Realm", placeholder: container.t("Defaults to SIP Server if empty", vi: "Để trống sẽ tự lấy theo SIP Server"), text: $domain)
+                        textInputRow("Username / Extension *", placeholder: container.t("e.g. 101", vi: "VD: 101"), text: $username)
+                        textInputRow("Auth Login", placeholder: container.t("Leave empty if same as Username", vi: "Để trống nếu trùng Username"), text: $authLogin)
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Mật khẩu SIP (lưu Keychain)")
+                            Text(container.t("SIP Password (stored in Keychain)", vi: "Mật khẩu SIP (lưu Keychain)"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(.secondary)
                             HStack(spacing: 6) {
                                 Group {
                                     if showPassword {
-                                        TextField("Nhập mật khẩu SIP", text: $password)
+                                        TextField(container.t("Enter SIP password", vi: "Nhập mật khẩu SIP"), text: $password)
                                     } else {
-                                        SecureField("Nhập mật khẩu SIP", text: $password)
+                                        SecureField(container.t("Enter SIP password", vi: "Nhập mật khẩu SIP"), text: $password)
                                     }
                                 }
                                 .textFieldStyle(.roundedBorder)
@@ -1172,14 +1163,14 @@ private struct AccountEditorSheet: View {
                                         .font(.system(size: 12))
                                 }
                                 .buttonStyle(.bordered)
-                                .help(showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu")
+                                .help(showPassword ? container.t("Hide password", vi: "Ẩn mật khẩu") : container.t("Show password", vi: "Hiện mật khẩu"))
                             }
                         }
 
-                        textInputRow("Tên hiển thị (Caller ID)", placeholder: "VD: CSKH Hà Nội", text: $displayName)
+                        textInputRow(container.t("Display Name (Caller ID)", vi: "Tên hiển thị (Caller ID)"), placeholder: container.t("e.g. Support Desk", vi: "VD: CSKH"), text: $displayName)
                     }
 
-                    formSection("Giao thức & Chuyển cuộc gọi") {
+                    formSection(container.t("Protocol & Call Transfer", vi: "Giao thức & Chuyển cuộc gọi")) {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text("Transport")
@@ -1194,7 +1185,7 @@ private struct AccountEditorSheet: View {
                             }
 
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("Mã hóa SRTP")
+                                Text(container.t("SRTP Encryption", vi: "Mã hóa SRTP"))
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(.secondary)
                                 Picker("SRTP", selection: $srtpMode) {
@@ -1207,7 +1198,7 @@ private struct AccountEditorSheet: View {
                         }
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Chế độ DTMF")
+                            Text(container.t("DTMF Mode", vi: "Chế độ DTMF"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(.secondary)
                             Picker("DTMF", selection: $dtmfMode) {
@@ -1220,74 +1211,74 @@ private struct AccountEditorSheet: View {
                         }
 
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("Chế độ chuyển cuộc gọi (Transfer Mode)")
+                            Text(container.t("Transfer Mode", vi: "Chế độ chuyển cuộc gọi (Transfer Mode)"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(.secondary)
                             Picker("Transfer Mode", selection: $useDTMFTransfer) {
-                                Text("SIP REFER (Chuẩn)").tag(false)
-                                Text("Mã DTMF (*2 / ##)").tag(true)
+                                Text(container.t("SIP REFER (Standard)", vi: "SIP REFER (Chuẩn)")).tag(false)
+                                Text(container.t("DTMF Code (*2 / ##)", vi: "Mã DTMF (*2 / ##)")).tag(true)
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
 
                             if useDTMFTransfer {
-                                textInputRow("Mã DTMF chuyển máy", placeholder: "VD: *2 hoặc ##", text: $transferDTMFCode)
+                                textInputRow(container.t("Transfer DTMF Code", vi: "Mã DTMF chuyển máy"), placeholder: container.t("e.g. *2 or ##", vi: "VD: *2 hoặc ##"), text: $transferDTMFCode)
                             }
                         }
                     }
 
                     formSection(container.t("NAT, Keep-Alive & Dialing (Cloud PBX)", vi: "NAT, Keep-Alive & Quay số (Cloud PBX)")) {
-                        textInputRow("STUN Server", placeholder: "VD: stun.l.google.com:19302", text: $stunServer)
+                        textInputRow("STUN Server", placeholder: container.t("e.g. stun.l.google.com:19302", vi: "VD: stun.l.google.com:19302"), text: $stunServer)
 
                         HStack(spacing: 12) {
-                            numberStepperRow("Keep-Alive (giây)", value: $keepAliveIntervalSec, range: 0...300, step: 5)
-                            numberStepperRow("Register Refresh (giây)", value: $registerRefreshSec, range: 30...3600, step: 30)
+                            numberStepperRow(container.t("Keep-Alive (sec)", vi: "Keep-Alive (giây)"), value: $keepAliveIntervalSec, range: 0...300, step: 5)
+                            numberStepperRow(container.t("Register Refresh (sec)", vi: "Register Refresh (giây)"), value: $registerRefreshSec, range: 30...3600, step: 30)
                         }
 
-                        textInputRow("Tiền tố quay số (Dial Prefix)", placeholder: "VD: 9 (tự thêm trước số quay)", text: $dialPrefix)
+                        textInputRow(container.t("Dial Prefix", vi: "Tiền tố quay số (Dial Prefix)"), placeholder: container.t("e.g. 9 (prepended on outbound calls)", vi: "VD: 9 (tự thêm trước số quay)"), text: $dialPrefix)
 
-                        Toggle("Bật ICE", isOn: $iceEnabled)
+                        Toggle(container.t("Enable ICE", vi: "Bật ICE"), isOn: $iceEnabled)
                             .font(.system(size: 12))
-                        Toggle("Allow IP Rewrite (Xử lý NAT tổng đài Cloud)", isOn: $allowIPRewrite)
+                        Toggle(container.t("Allow IP Rewrite (Cloud PBX NAT traversal)", vi: "Allow IP Rewrite (Xử lý NAT tổng đài Cloud)"), isOn: $allowIPRewrite)
                             .font(.system(size: 12))
-                        Toggle("Dùng rport (RFC 3581)", isOn: $useRport)
+                        Toggle(container.t("Use rport (RFC 3581)", vi: "Dùng rport (RFC 3581)"), isOn: $useRport)
                             .font(.system(size: 12))
                     }
 
-                    formSection("Tự động trả lời (Auto-Answer)") {
-                        Toggle("Bật tự động trả lời cuộc gọi đến", isOn: $autoAnswer)
+                    formSection(container.t("Auto-Answer", vi: "Tự động trả lời (Auto-Answer)")) {
+                        Toggle(container.t("Enable Auto-Answer for incoming calls", vi: "Bật tự động trả lời cuộc gọi đến"), isOn: $autoAnswer)
                             .font(.system(size: 12))
 
                         if autoAnswer {
-                            numberStepperRow("Độ trễ trước khi bắt máy (giây)", value: $autoAnswerDelaySec, range: 0...30, step: 1)
-                            Toggle("Chỉ tự động bắt máy khi có header Call-Info / Auto-Answer", isOn: $autoAnswerHeaderOnly)
+                            numberStepperRow(container.t("Answer delay (sec)", vi: "Độ trễ trước khi bắt máy (giây)"), value: $autoAnswerDelaySec, range: 0...30, step: 1)
+                            Toggle(container.t("Only auto-answer when Call-Info / Auto-Answer header is present", vi: "Chỉ tự động bắt máy khi có header Call-Info / Auto-Answer"), isOn: $autoAnswerHeaderOnly)
                                 .font(.system(size: 12))
                         }
                     }
 
-                    formSection("Bảo mật TLS / mTLS") {
-                        Toggle("Cho phép chứng chỉ TLS tự ký (Self-signed)", isOn: $allowSelfSignedTLS)
+                    formSection(container.t("TLS / mTLS Security", vi: "Bảo mật TLS / mTLS")) {
+                        Toggle(container.t("Allow self-signed TLS certificates", vi: "Cho phép chứng chỉ TLS tự ký (Self-signed)"), isOn: $allowSelfSignedTLS)
                             .font(.system(size: 12))
 
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Chứng chỉ Client mTLS (.p12 / .pem)")
+                            Text(container.t("Client mTLS Certificate (.p12 / .pem)", vi: "Chứng chỉ Client mTLS (.p12 / .pem)"))
                                 .font(.caption.weight(.medium))
                                 .foregroundStyle(.secondary)
 
-                            Text(clientCertPath.isEmpty ? "Chưa chọn chứng chỉ" : clientCertPath)
+                            Text(clientCertPath.isEmpty ? container.t("No certificate selected", vi: "Chưa chọn chứng chỉ") : clientCertPath)
                                 .font(.system(size: 10.5).monospaced())
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
                                 .truncationMode(.middle)
 
                             HStack(spacing: 6) {
-                                Button("Chọn chứng chỉ...") {
+                                Button(container.t("Choose certificate...", vi: "Chọn chứng chỉ...")) {
                                     chooseClientCertificate()
                                 }
                                 .controlSize(.small)
 
                                 if !clientCertPath.isEmpty {
-                                    Button("Xóa") {
+                                    Button(container.t("Remove", vi: "Xóa")) {
                                         clientCertPath = ""
                                     }
                                     .controlSize(.small)
@@ -1296,10 +1287,10 @@ private struct AccountEditorSheet: View {
                         }
                     }
 
-                    formSection("Trạng thái tài khoản") {
-                        Toggle("Kích hoạt tài khoản này", isOn: $isEnabled)
+                    formSection(container.t("Account Status", vi: "Trạng thái tài khoản")) {
+                        Toggle(container.t("Enable this account", vi: "Kích hoạt tài khoản này"), isOn: $isEnabled)
                             .font(.system(size: 12))
-                        Toggle("Đặt làm tài khoản gọi mặc định", isOn: $isDefault)
+                        Toggle(container.t("Set as default outbound account", vi: "Đặt làm tài khoản gọi mặc định"), isOn: $isDefault)
                             .font(.system(size: 12))
                     }
 
@@ -1316,7 +1307,7 @@ private struct AccountEditorSheet: View {
 
             HStack {
                 Spacer()
-                Button("Hủy") {
+                Button(container.t("Cancel", vi: "Hủy")) {
                     dismiss()
                 }
                 .buttonStyle(.bordered)
@@ -1328,7 +1319,7 @@ private struct AccountEditorSheet: View {
                         ProgressView()
                             .controlSize(.small)
                     } else {
-                        Text("Lưu tài khoản")
+                        Text(container.t("Save Account", vi: "Lưu tài khoản"))
                     }
                 }
                 .buttonStyle(.borderedProminent)
@@ -1395,7 +1386,7 @@ private struct AccountEditorSheet: View {
 
     private func chooseClientCertificate() {
         let panel = NSOpenPanel()
-        panel.title = "Chọn chứng chỉ Client (.p12 / .pem)"
+        panel.title = container.t("Select Client Certificate (.p12 / .pem)", vi: "Chọn chứng chỉ Client (.p12 / .pem)")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -1421,15 +1412,15 @@ private struct AccountEditorSheet: View {
         let trimmedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard !trimmedName.isEmpty else {
-            validationError = "Vui lòng nhập tên tài khoản."
+            validationError = container.t("Please enter an account name.", vi: "Vui lòng nhập tên tài khoản.")
             return
         }
         guard !trimmedServer.isEmpty else {
-            validationError = "Vui lòng nhập địa chỉ SIP Server."
+            validationError = container.t("Please enter the SIP Server address.", vi: "Vui lòng nhập địa chỉ SIP Server.")
             return
         }
         guard !trimmedUsername.isEmpty else {
-            validationError = "Vui lòng nhập Username / Số máy nhánh."
+            validationError = container.t("Please enter Username / Extension.", vi: "Vui lòng nhập Username / Số máy nhánh.")
             return
         }
 

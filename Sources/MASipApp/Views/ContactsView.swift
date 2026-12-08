@@ -94,13 +94,13 @@ struct ContactsView: View {
             container.reloadContacts(query: newValue)
         }
         .sheet(isPresented: $isCreatingNewContact) {
-            ContactEditorSheet(contact: nil) { newContact in
+            ContactEditorSheet(contact: nil, language: container.appLanguage) { newContact in
                 container.saveContact(newContact)
                 container.reloadContacts(query: searchQuery)
             }
         }
         .sheet(item: $editingContact) { contact in
-            ContactEditorSheet(contact: contact) { updated in
+            ContactEditorSheet(contact: contact, language: container.appLanguage) { updated in
                 container.saveContact(updated)
                 container.reloadContacts(query: searchQuery)
             }
@@ -129,7 +129,7 @@ struct ContactsView: View {
                             .foregroundStyle(.secondary)
                     }
                     .buttonStyle(SnappyButtonStyle())
-                    .help("Xóa tìm kiếm")
+                    .help(container.t("Clear search", vi: "Xóa tìm kiếm"))
                 }
             }
             .padding(.horizontal, 8)
@@ -147,7 +147,7 @@ struct ContactsView: View {
                 Button {
                     isCreatingNewContact = true
                 } label: {
-                    Label("Thêm", systemImage: "plus")
+                    Label(container.t("Add", vi: "Thêm"), systemImage: "plus")
                         .font(.system(size: 11.5, weight: .semibold))
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
@@ -208,7 +208,7 @@ struct ContactsView: View {
                 }
                 .buttonStyle(SnappyButtonStyle())
                 .disabled(isImportingSystemContacts)
-                .help("Đọc danh bạ từ ứng dụng Contacts của macOS")
+                .help(container.t("Read contacts from macOS Contacts app", vi: "Đọc danh bạ từ ứng dụng Contacts của macOS"))
 
                 Spacer(minLength: 0)
             }
@@ -260,9 +260,11 @@ struct ContactsView: View {
             Image(systemName: "person.2.slash")
                 .font(.system(size: 28))
                 .foregroundStyle(.secondary)
-            Text(searchQuery.isEmpty ? "Danh bạ đang trống" : "Không tìm thấy liên hệ")
+            Text(searchQuery.isEmpty ? container.t("No contacts yet", vi: "Danh bạ đang trống") : container.t("No matching contacts", vi: "Không tìm thấy liên hệ"))
                 .font(.system(size: 13, weight: .semibold))
-            Text(searchQuery.isEmpty ? "Nhấn \"+ Thêm\", Import CSV hoặc đọc macOS Contacts để bắt đầu." : "Thử tìm bằng tên, số điện thoại hoặc công ty khác.")
+            Text(searchQuery.isEmpty
+                ? container.t("Click \"+ Add\", Import CSV, or sync macOS Contacts to begin.", vi: "Nhấn \"+ Thêm\", Import CSV hoặc đọc macOS Contacts để bắt đầu.")
+                : container.t("Try searching another name, number, or company.", vi: "Thử tìm bằng tên, số điện thoại hoặc công ty khác."))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -315,7 +317,7 @@ struct ContactsView: View {
                                 .background(Circle().fill(Color.primary.opacity(0.07)))
                         }
                         .buttonStyle(SnappyButtonStyle())
-                        .help("Sửa liên hệ")
+                        .help(container.t("Edit contact", vi: "Sửa liên hệ"))
 
                         Button {
                             container.deleteContact(id: contact.id)
@@ -328,15 +330,15 @@ struct ContactsView: View {
                                 .background(Circle().fill(Color.red.opacity(0.1)))
                         }
                         .buttonStyle(SnappyButtonStyle())
-                        .help("Xóa liên hệ")
+                        .help(container.t("Delete contact", vi: "Xóa liên hệ"))
                     }
                 }
             }
 
-            numberCallRow(label: "Số chính", number: contact.primaryNumber)
+            numberCallRow(label: container.t("Primary", vi: "Số chính"), number: contact.primaryNumber)
 
             if let secondary, !secondary.isEmpty {
-                numberCallRow(label: "Số phụ", number: secondary)
+                numberCallRow(label: container.t("Alt", vi: "Số phụ"), number: secondary)
             }
 
             if let notes, !notes.isEmpty {
@@ -381,7 +383,7 @@ struct ContactsView: View {
             Button {
                 dialContactNumber(number)
             } label: {
-                Label("Gọi", systemImage: "phone.fill")
+                Label(container.t("Call", vi: "Gọi"), systemImage: "phone.fill")
                     .font(.system(size: 10.5, weight: .semibold))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -389,7 +391,7 @@ struct ContactsView: View {
                     .background(Capsule().fill(Color.green))
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Gọi \(number)")
+            .help(container.t("Call \(number)", vi: "Gọi \(number)"))
         }
     }
 
@@ -411,7 +413,7 @@ struct ContactsView: View {
 
     private func importCSV() {
         let panel = NSOpenPanel()
-        panel.title = "Import danh bạ CSV"
+        panel.title = container.t("Import Contacts CSV", vi: "Import danh bạ CSV")
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -425,7 +427,7 @@ struct ContactsView: View {
             let csv = try String(contentsOf: url, encoding: .utf8)
             let count = try container.importContactsFromCSV(csv)
             container.reloadContacts(query: searchQuery)
-            feedbackMessage = ("Đã import \(count) liên hệ từ tệp CSV.", false)
+            feedbackMessage = (container.t("Imported \(count) contacts from CSV.", vi: "Đã import \(count) liên hệ từ tệp CSV."), false)
         } catch {
             feedbackMessage = (error.localizedDescription, true)
         }
@@ -433,7 +435,7 @@ struct ContactsView: View {
 
     private func exportCSV() {
         let panel = NSSavePanel()
-        panel.title = "Export danh bạ CSV"
+        panel.title = container.t("Export Contacts CSV", vi: "Export danh bạ CSV")
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "MASip-Contacts.csv"
         panel.canCreateDirectories = true
@@ -445,9 +447,9 @@ struct ContactsView: View {
         let csv = container.exportContactsToCSV()
         do {
             try csv.write(to: url, atomically: true, encoding: .utf8)
-            feedbackMessage = ("Đã xuất \(container.contacts.count) liên hệ ra tệp CSV.", false)
+            feedbackMessage = (container.t("Exported \(container.contacts.count) contacts to CSV.", vi: "Đã xuất \(container.contacts.count) liên hệ ra tệp CSV."), false)
         } catch {
-            feedbackMessage = ("Không thể lưu tệp CSV: \(error.localizedDescription)", true)
+            feedbackMessage = (container.t("Failed to save CSV: \(error.localizedDescription)", vi: "Không thể lưu tệp CSV: \(error.localizedDescription)"), true)
         }
     }
 
@@ -459,7 +461,7 @@ struct ContactsView: View {
             do {
                 let count = try await container.importSystemContacts()
                 showSystemContacts = true
-                feedbackMessage = ("Đã đọc \(count) liên hệ từ Danh bạ macOS.", false)
+                feedbackMessage = (container.t("Synced \(count) contacts from macOS Contacts.", vi: "Đã đọc \(count) liên hệ từ Danh bạ macOS."), false)
             } catch {
                 feedbackMessage = (error.localizedDescription, true)
             }
@@ -472,6 +474,7 @@ struct ContactsView: View {
 @MainActor
 private struct ContactEditorSheet: View {
     let existingContact: ContactEntry?
+    let language: AppLanguage
     let onSave: (ContactEntry) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -482,8 +485,9 @@ private struct ContactEditorSheet: View {
     @State private var notes: String
     @State private var validationError: String?
 
-    init(contact: ContactEntry?, onSave: @escaping (ContactEntry) -> Void) {
+    init(contact: ContactEntry?, language: AppLanguage = .system, onSave: @escaping (ContactEntry) -> Void) {
         self.existingContact = contact
+        self.language = language
         self.onSave = onSave
         self._name = State(initialValue: contact?.name ?? "")
         self._primaryNumber = State(initialValue: contact?.primaryNumber ?? "")
@@ -492,29 +496,33 @@ private struct ContactEditorSheet: View {
         self._notes = State(initialValue: contact?.notes ?? "")
     }
 
+    private func t(_ en: String, vi: String) -> String {
+        L10n.t(en, vi: vi, language: language)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack {
-                Text(existingContact == nil ? "Thêm liên hệ mới" : "Chỉnh sửa liên hệ")
+                Text(existingContact == nil ? t("New Contact", vi: "Thêm liên hệ mới") : t("Edit Contact", vi: "Chỉnh sửa liên hệ"))
                     .font(.headline)
                 Spacer()
-                Button("Đóng") {
+                Button(t("Close", vi: "Đóng")) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                labeledField("Tên liên hệ *", placeholder: "VD: Nguyễn Văn A", text: $name)
-                labeledField("Số chính *", placeholder: "VD: 0901234567 hoặc 101", text: $primaryNumber)
-                labeledField("Số phụ", placeholder: "Số máy lẻ hoặc di động", text: $secondaryNumber)
-                labeledField("Công ty / Nhóm", placeholder: "VD: Phòng CSKH", text: $company)
+                labeledField(t("Name *", vi: "Tên liên hệ *"), placeholder: t("e.g. Jane Doe", vi: "VD: Nguyễn Văn A"), text: $name)
+                labeledField(t("Primary Number *", vi: "Số chính *"), placeholder: t("e.g. +14155550100 or 101", vi: "VD: 0901234567 hoặc 101"), text: $primaryNumber)
+                labeledField(t("Secondary Number", vi: "Số phụ"), placeholder: t("Optional extension or mobile", vi: "Số máy lẻ hoặc di động"), text: $secondaryNumber)
+                labeledField(t("Company / Team", vi: "Công ty / Nhóm"), placeholder: t("e.g. Support Team", vi: "VD: Phòng CSKH"), text: $company)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Ghi chú")
+                    Text(t("Notes", vi: "Ghi chú"))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
-                    TextField("Thông tin thêm về khách hàng", text: $notes)
+                    TextField(t("Additional contact info", vi: "Thông tin thêm về khách hàng"), text: $notes)
                         .textFieldStyle(.roundedBorder)
                 }
             }
@@ -527,12 +535,12 @@ private struct ContactEditorSheet: View {
 
             HStack {
                 Spacer()
-                Button("Hủy") {
+                Button(t("Cancel", vi: "Hủy")) {
                     dismiss()
                 }
                 .buttonStyle(.bordered)
 
-                Button("Lưu liên hệ") {
+                Button(t("Save Contact", vi: "Lưu liên hệ")) {
                     save()
                 }
                 .buttonStyle(.borderedProminent)
@@ -558,11 +566,11 @@ private struct ContactEditorSheet: View {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrimary = primaryNumber.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else {
-            validationError = "Vui lòng nhập tên liên hệ."
+            validationError = t("Please enter a contact name.", vi: "Vui lòng nhập tên liên hệ.")
             return
         }
         guard !trimmedPrimary.isEmpty else {
-            validationError = "Vui lòng nhập số điện thoại chính."
+            validationError = t("Please enter a primary phone number.", vi: "Vui lòng nhập số điện thoại chính.")
             return
         }
 

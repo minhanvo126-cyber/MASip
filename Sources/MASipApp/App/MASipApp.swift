@@ -25,23 +25,23 @@ struct MASipApp: App {
                 EmptyView()
             }
 
-            CommandMenu("Cuộc gọi") {
-                Button("Tắt / Bật Mic") {
+            CommandMenu(appDelegate.container.t("Call", vi: "Cuộc gọi")) {
+                Button(appDelegate.container.t("Mute / Unmute Mic", vi: "Tắt / Bật Mic")) {
                     appDelegate.container.toggleMuteForActiveCall()
                 }
                 .keyboardShortcut("m", modifiers: .command)
 
-                Button("Giữ / Tiếp tục cuộc gọi") {
+                Button(appDelegate.container.t("Hold / Resume Call", vi: "Giữ / Tiếp tục cuộc gọi")) {
                     appDelegate.container.toggleHoldForActiveCall()
                 }
                 .keyboardShortcut("h", modifiers: .command)
 
-                Button("Không làm phiền (DND)") {
+                Button(appDelegate.container.t("Do Not Disturb (DND)", vi: "Không làm phiền (DND)")) {
                     appDelegate.container.toggleDND()
                 }
                 .keyboardShortcut("d", modifiers: .command)
 
-                Button("Bật / Tắt Ghi âm") {
+                Button(appDelegate.container.t("Start / Stop Recording", vi: "Bật / Tắt Ghi âm")) {
                     appDelegate.container.toggleRecordingForActiveCall()
                 }
                 .keyboardShortcut("r", modifiers: [.command, .shift])
@@ -50,7 +50,7 @@ struct MASipApp: App {
             CommandGroup(after: .sidebar) {
                 Divider()
                 ForEach(AppTab.allCases, id: \.self) { tab in
-                    Button(tab.title) {
+                    Button(tab.title(language: appDelegate.container.appLanguage)) {
                         appDelegate.container.selectedTab = tab
                     }
                     .keyboardShortcut(KeyEquivalent(Character("\(tab.rawValue)")), modifiers: .command)

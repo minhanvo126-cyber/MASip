@@ -31,16 +31,22 @@ public enum SIPTransportError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .notInitialized:
-            return "Lõi SIP chưa được khởi tạo."
+            return CoreL10n.t("SIP engine is not initialized.", vi: "Lõi SIP chưa được khởi tạo.")
         case .initializationFailed(let code):
-            return "Không thể khởi tạo lõi SIP (mã lỗi \(code))."
+            return CoreL10n.t("Failed to initialize SIP engine (code \(code)).", vi: "Không thể khởi tạo lõi SIP (mã lỗi \(code)).")
         case .operationFailed(let operation, let code):
             if code == -70013 {
-                return "Tổng đài đang bận xử lý giao dịch trước đó cho '\(operation)' (mã -70013). Vui lòng thử lại sau 1 giây."
+                return CoreL10n.t(
+                    "PBX is busy processing a prior transaction for '\(operation)' (code -70013). Please retry in 1 second.",
+                    vi: "Tổng đài đang bận xử lý giao dịch trước đó cho '\(operation)' (mã -70013). Vui lòng thử lại sau 1 giây."
+                )
             }
-            return "Thao tác SIP '\(operation)' thất bại (mã lỗi \(code))."
+            return CoreL10n.t(
+                "SIP operation '\(operation)' failed (code \(code)).",
+                vi: "Thao tác SIP '\(operation)' thất bại (mã lỗi \(code))."
+            )
         case .invalidArgument(let message):
-            return "Tham số không hợp lệ: \(message)"
+            return CoreL10n.t("Invalid argument: \(message)", vi: "Tham số không hợp lệ: \(message)")
         }
     }
 }

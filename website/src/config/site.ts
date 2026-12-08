@@ -1,6 +1,6 @@
 export const siteConfig = {
   appName: 'MASip',
-  version: '1.0.0',
+  version: '1.0.1',
   dmgFilename: 'MASip-Universal.dmg',
   dmgSize: '10.6 MB',
   minMacOS: 'macOS 13 Ventura+',
@@ -8,8 +8,8 @@ export const siteConfig = {
 
   siteUrl: 'https://ma-sip.vercel.app',
   githubUrl: 'https://github.com/minhanvo126-cyber/MASip',
-  releasesUrl: 'https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0',
-  downloadUrl: 'https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.0',
+  releasesUrl: 'https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.1',
+  downloadUrl: 'https://github.com/minhanvo126-cyber/MASip/releases/tag/v1.0.1',
 
   donation: {
     bankName: 'Techcombank',

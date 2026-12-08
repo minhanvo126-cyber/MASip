@@ -55,7 +55,6 @@ struct MainWindowView: View {
             autoAnswerButton
             dndButton
             alwaysOnTopButton
-            quickSettingsButton
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -205,26 +204,7 @@ struct MainWindowView: View {
         .help(isPinned
             ? container.t("Unpin Always on Top", vi: "Bỏ ghim luôn nổi trên cùng")
             : container.t("Pin Always on Top", vi: "Ghim luôn hiển thị trên cùng"))
-        .accessibilityLabel("Always on Top")
-    }
-
-    private var quickSettingsButton: some View {
-        let isSelected = container.selectedTab == .settings
-        return Button {
-            container.selectedTab = .settings
-        } label: {
-            Image(systemName: "gearshape.fill")
-                .font(.system(size: 12, weight: .medium))
-                .frame(width: 24, height: 24)
-                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-                .background(
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .fill(isSelected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06))
-                )
-        }
-        .buttonStyle(SnappyButtonStyle())
-        .help(container.t("Open Settings — ⌘4", vi: "Mở nhanh Cài đặt — ⌘4"))
-        .accessibilityLabel(container.t("Settings", vi: "Cài đặt"))
+        .accessibilityLabel(container.t("Always on Top", vi: "Luôn nổi trên cùng"))
     }
 
     // MARK: - Status Banner
@@ -255,7 +235,7 @@ struct MainWindowView: View {
                     .padding(4)
             }
             .buttonStyle(SnappyButtonStyle())
-            .help("Đóng thông báo")
+            .help(container.t("Dismiss", vi: "Đóng thông báo"))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -382,7 +362,7 @@ struct MainWindowView: View {
                 .controlSize(.mini)
                 .opacity(isMicMuted ? 0.55 : 1.0)
 
-                Text(isMicMuted ? "MUTE" : "\(Int((container.micLevel * 100).rounded()))%")
+                Text(isMicMuted ? container.t("MUTE", vi: "TẮT") : "\(Int((container.micLevel * 100).rounded()))%")
                     .font(.system(size: 10, weight: isMicMuted ? .bold : .medium).monospacedDigit())
                     .foregroundStyle(isMicMuted ? Color.red : Color.secondary)
                     .frame(width: 38, alignment: .trailing)
@@ -421,7 +401,7 @@ struct MainWindowView: View {
                 .controlSize(.mini)
                 .opacity(isSpeakerMuted ? 0.55 : 1.0)
 
-                Text(isSpeakerMuted ? "MUTE" : "\(Int((container.speakerLevel * 100).rounded()))%")
+                Text(isSpeakerMuted ? container.t("MUTE", vi: "TẮT") : "\(Int((container.speakerLevel * 100).rounded()))%")
                     .font(.system(size: 10, weight: isSpeakerMuted ? .bold : .medium).monospacedDigit())
                     .foregroundStyle(isSpeakerMuted ? Color.orange : Color.secondary)
                     .frame(width: 38, alignment: .trailing)
@@ -444,11 +424,11 @@ struct MainWindowView: View {
         let state = container.callManager.registrationStates[account.id] ?? .idle
         switch state {
         case .registered:
-            return (.green, "Online")
+            return (.green, container.t("Online", vi: "Trực tuyến"))
         case .registering:
-            return (.yellow, "Registering")
+            return (.yellow, container.t("Registering...", vi: "Đang kết nối"))
         case .failed:
-            return (.red, "Error")
+            return (.red, container.t("Error", vi: "Lỗi"))
         case .idle:
             return (.gray, container.t("Offline", vi: "Chưa đăng ký"))
         }

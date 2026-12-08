@@ -22,11 +22,11 @@ public enum SRTPMode: String, Codable, CaseIterable, Identifiable, Hashable, Sen
     public var displayName: String {
         switch self {
         case .disabled:
-            return "Tắt (Disabled)"
+            return CoreL10n.t("Disabled", vi: "Tắt (Disabled)")
         case .optional:
-            return "Tùy chọn (Optional)"
+            return CoreL10n.t("Optional", vi: "Tùy chọn (Optional)")
         case .mandatory:
-            return "Bắt buộc (Mandatory)"
+            return CoreL10n.t("Mandatory", vi: "Bắt buộc (Mandatory)")
         }
     }
 }
@@ -71,13 +71,15 @@ public enum RegistrationState: Equatable, Hashable, Sendable {
     public var displayText: String {
         switch self {
         case .idle:
-            return "Chưa đăng ký"
+            return CoreL10n.t("Offline", vi: "Chưa đăng ký")
         case .registering:
-            return "Đang kết nối..."
+            return CoreL10n.t("Registering...", vi: "Đang kết nối...")
         case .registered:
-            return "Online"
+            return CoreL10n.t("Online", vi: "Trực tuyến")
         case .failed(let reason):
-            return reason.isEmpty ? "Lỗi đăng ký" : "Lỗi: \(reason)"
+            return reason.isEmpty
+                ? CoreL10n.t("Registration failed", vi: "Lỗi đăng ký")
+                : CoreL10n.t("Error: \(reason)", vi: "Lỗi: \(reason)")
         }
     }
 }

@@ -15,14 +15,14 @@ public enum KeychainError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .encodingFailed:
-            return "Không thể mã hóa mật khẩu sang UTF-8."
+            return CoreL10n.t("Unable to encode password to UTF-8.", vi: "Không thể mã hóa mật khẩu sang UTF-8.")
         case .decodingFailed:
-            return "Không thể giải mã mật khẩu từ Keychain."
+            return CoreL10n.t("Unable to decode password from Keychain.", vi: "Không thể giải mã mật khẩu từ Keychain.")
         case .unexpectedStatus(let status):
             if let message = SecCopyErrorMessageString(status, nil) as String? {
-                return "Lỗi Keychain (\(status)): \(message)"
+                return CoreL10n.t("Keychain error (\(status)): \(message)", vi: "Lỗi Keychain (\(status)): \(message)")
             }
-            return "Lỗi Keychain với mã trạng thái \(status)."
+            return CoreL10n.t("Keychain error with status code \(status).", vi: "Lỗi Keychain với mã trạng thái \(status).")
         }
     }
 }

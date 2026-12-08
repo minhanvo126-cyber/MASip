@@ -14,21 +14,42 @@ public enum CallManagerError: Error, LocalizedError, Equatable, Sendable {
     public var errorDescription: String? {
         switch self {
         case .maxLinesReached(let limit):
-            return "Đã đạt giới hạn tối đa \(limit) cuộc gọi đồng thời."
+            return CoreL10n.t(
+                "Maximum limit of \(limit) concurrent calls reached.",
+                vi: "Đã đạt giới hạn tối đa \(limit) cuộc gọi đồng thời."
+            )
         case .noActiveAccount:
-            return "Chưa có tài khoản SIP nào đang bật để thực hiện cuộc gọi."
+            return CoreL10n.t(
+                "No active SIP account enabled to place the call.",
+                vi: "Chưa có tài khoản SIP nào đang bật để thực hiện cuộc gọi."
+            )
         case .accountNotRegisteredInDriver:
-            return "Tài khoản SIP chưa được đồng bộ vào lõi thoại."
+            return CoreL10n.t(
+                "SIP account is not synced with the voice engine yet.",
+                vi: "Tài khoản SIP chưa được đồng bộ vào lõi thoại."
+            )
         case .callNotFound:
-            return "Không tìm thấy cuộc gọi tương ứng."
+            return CoreL10n.t(
+                "Matching active call not found.",
+                vi: "Không tìm thấy cuộc gọi tương ứng."
+            )
         case .invalidCallState(let message):
             return message
         case .transferTargetEmpty:
-            return "Số máy nhánh hoặc SIP URI chuyển cuộc gọi đang trống."
+            return CoreL10n.t(
+                "Transfer extension or SIP URI is empty.",
+                vi: "Số máy nhánh hoặc SIP URI chuyển cuộc gọi đang trống."
+            )
         case .conferenceRequiresMultipleCalls:
-            return "Cần ít nhất 2 cuộc gọi đang hoạt động để gộp hội nghị."
+            return CoreL10n.t(
+                "At least 2 active calls are required to merge into conference.",
+                vi: "Cần ít nhất 2 cuộc gọi đang hoạt động để gộp hội nghị."
+            )
         case .conferenceMediaUnavailable:
-            return "Luồng âm thanh của các cuộc gọi chưa sẵn sàng để gộp hội nghị."
+            return CoreL10n.t(
+                "Audio streams are not ready yet for conference merge.",
+                vi: "Luồng âm thanh của các cuộc gọi chưa sẵn sàng để gộp hội nghị."
+            )
         }
     }
 }
@@ -302,7 +323,12 @@ public final class CallManager: ObservableObject {
                 throw error
             }
         default:
-            throw CallManagerError.invalidCallState("Cuộc gọi hiện không ở trạng thái có thể giữ hoặc tiếp tục.")
+            throw CallManagerError.invalidCallState(
+                CoreL10n.t(
+                    "Call is not currently in a holdable or resumable state.",
+                    vi: "Cuộc gọi hiện không ở trạng thái có thể giữ hoặc tiếp tục."
+                )
+            )
         }
     }
 
@@ -792,11 +818,14 @@ public final class CallManager: ObservableObject {
             }
             let trimmed = statusText.trimmingCharacters(in: .whitespacesAndNewlines)
             if statusCode == 603 {
-                lastCallErrorMessage = "Chuyển cuộc gọi bị tổng đài từ chối (603 Declined). Hãy kiểm tra chế độ Chuyển máy (SIP REFER / Mã DTMF) trong Cài đặt → Tài khoản."
+                lastCallErrorMessage = CoreL10n.t(
+                    "Call transfer rejected by PBX (603 Declined). Check Transfer Mode (SIP REFER / DTMF Code) in Settings -> Accounts.",
+                    vi: "Chuyển cuộc gọi bị tổng đài từ chối (603 Declined). Hãy kiểm tra chế độ Chuyển máy (SIP REFER / Mã DTMF) trong Cài đặt → Tài khoản."
+                )
             } else {
                 lastCallErrorMessage = trimmed.isEmpty
-                    ? "Chuyển cuộc gọi thất bại (SIP \(statusCode))."
-                    : "Chuyển cuộc gọi thất bại (\(statusCode) \(trimmed))."
+                    ? CoreL10n.t("Call transfer failed (SIP \(statusCode)).", vi: "Chuyển cuộc gọi thất bại (SIP \(statusCode)).")
+                    : CoreL10n.t("Call transfer failed (\(statusCode) \(trimmed)).", vi: "Chuyển cuộc gọi thất bại (\(statusCode) \(trimmed)).")
             }
         }
     }
@@ -868,7 +897,10 @@ public final class CallManager: ObservableObject {
         }
 
         if removed.isConsultationCall && effectiveStatus >= 400 {
-            lastCallErrorMessage = "Cuộc gọi tham vấn không kết nối được (SIP \(effectiveStatus)). Cuộc gọi khách vẫn đang được giữ."
+            lastCallErrorMessage = CoreL10n.t(
+                "Consultation call failed to connect (SIP \(effectiveStatus)). Customer call remains on hold.",
+                vi: "Cuộc gọi tham vấn không kết nối được (SIP \(effectiveStatus)). Cuộc gọi khách vẫn đang được giữ."
+            )
         }
 
         let entry = CallLogEntry(

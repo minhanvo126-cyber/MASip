@@ -209,7 +209,7 @@ struct ActiveCallsView: View {
             if call.state == .confirmed || call.state == .localHold {
                 let isHeld = call.state == .localHold
                 lineButton(
-                    title: isHeld ? "Resume" : "Hold",
+                    title: isHeld ? container.t("Resume", vi: "Tiếp tục") : container.t("Hold", vi: "Giữ máy"),
                     systemImage: isHeld ? "play.fill" : "pause.fill",
                     tint: isHeld ? .white : .primary,
                     background: isHeld ? .orange : Color.primary.opacity(0.08)
@@ -226,7 +226,7 @@ struct ActiveCallsView: View {
 
             if call.state != .incoming && call.state != .disconnected {
                 lineButton(
-                    title: call.isMuted ? "Unmute" : "Mute",
+                    title: call.isMuted ? container.t("Unmute", vi: "Bật mic") : container.t("Mute", vi: "Tắt mic"),
                     systemImage: call.isMuted ? "mic.slash.fill" : "mic.fill",
                     tint: call.isMuted ? .white : .primary,
                     background: call.isMuted ? .red.opacity(0.85) : Color.primary.opacity(0.08)
@@ -243,7 +243,7 @@ struct ActiveCallsView: View {
 
             if call.state == .confirmed || call.state == .localHold || call.state == .remoteHold || isRecording {
                 lineButton(
-                    title: "Rec",
+                    title: container.t("Rec", vi: "Ghi âm"),
                     systemImage: isRecording ? "record.circle.fill" : "record.circle",
                     tint: isRecording ? .white : .red,
                     background: isRecording ? .red : Color.red.opacity(0.12)
@@ -264,7 +264,7 @@ struct ActiveCallsView: View {
             }
 
             lineButton(
-                title: "End",
+                title: container.t("End", vi: "Kết thúc"),
                 systemImage: "phone.down.fill",
                 tint: .white,
                 background: .red

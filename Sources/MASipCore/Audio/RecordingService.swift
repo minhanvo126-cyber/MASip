@@ -217,7 +217,7 @@ public final class RecordingService: ObservableObject {
                 throw NSError(
                     domain: "com.ma.masip.recording",
                     code: -1,
-                    userInfo: [NSLocalizedDescriptionKey: "Không thể tạo phiên nén âm thanh M4A."]
+                    userInfo: [NSLocalizedDescriptionKey: CoreL10n.t("Unable to create M4A audio export session.", vi: "Không thể tạo phiên nén âm thanh M4A.")]
                 )
             }
 
@@ -231,7 +231,7 @@ public final class RecordingService: ObservableObject {
                 throw exportSession.error ?? NSError(
                     domain: "com.ma.masip.recording",
                     code: -2,
-                    userInfo: [NSLocalizedDescriptionKey: "Nén file ghi âm M4A thất bại."]
+                    userInfo: [NSLocalizedDescriptionKey: CoreL10n.t("M4A audio compression failed.", vi: "Nén file ghi âm M4A thất bại.")]
                 )
             }
 
