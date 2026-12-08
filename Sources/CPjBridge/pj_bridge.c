@@ -8,6 +8,9 @@
 
 #ifdef MASIP_REAL_PJSIP
 
+#ifndef PJ_AUTOCONF
+#define PJ_AUTOCONF 1
+#endif
 #include <pjsua-lib/pjsua.h>
 
 #define MASIP_MAX_RECORDERS 32

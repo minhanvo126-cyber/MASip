@@ -12,6 +12,7 @@ var cpjLinkerSettings: [LinkerSetting] = []
 if useRealPJSIP {
     cpjCSettings = [
         .define("MASIP_REAL_PJSIP"),
+        .define("PJ_AUTOCONF", to: "1"),
         .unsafeFlags(["-I\(pjsipPrefix)/include"])
     ]
     cpjLinkerSettings = [
